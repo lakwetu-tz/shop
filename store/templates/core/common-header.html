@@ -23,7 +23,7 @@
 									<li><i class="ti-location-pin"></i> Store location</li>
 									<li><i class="ti-alarm-clock"></i> <a href="#">Daily deal</a></li>
 									<li><i class="ti-user"></i> <a href="#">My account</a></li>
-									<li><i class="ti-power-off"></i><a href="login.html#">Login</a></li>
+									<li><i class="ti-power-off"></i><a href="#">Login</a></li>
 								</ul>
 							</div>
 							<!-- End Top Right -->
@@ -38,7 +38,7 @@
 						<div class="col-lg-2 col-md-2 col-12">
 							<!-- Logo -->
 							<div class="logo">
-								<a href="index.html"><img src="images/logo1.png" alt="logo"></a>
+								<a href="{% url 'home' %}"><img src="{% static 'images/logo1.png' %}" alt="logo"></a>
 							</div>
 							<!--/ End Logo -->
 							<!-- Search Form -->
@@ -46,7 +46,7 @@
 								<div class="top-search"><a href="#0"><i class="ti-search"></i></a></div>
 								<!-- Search Form -->
 								<div class="search-top">
-									<form class="search-form">
+									<form class="search-form" action="{% url 'search' %}" method="get">
 										<input type="text" placeholder="Search here..." name="search">
 										<button value="search" type="submit"><i class="ti-search"></i></button>
 									</form>
@@ -65,7 +65,7 @@
 										<option>Services</option>
 										<option>Products</option>
 									</select>
-									<form>
+									<form action="{% url 'search' %}" method="get">
 										<input name="search" placeholder="Search Products Here....." type="search">
 										<button class="btnn"><i class="ti-search"></i></button>
 									</form>
@@ -82,23 +82,23 @@
 									<a href="#" class="single-icon"><i class="fa fa-user-circle-o" aria-hidden="true"></i></a>
 								</div>
 								<div class="sinlge-bar shopping">
-									<a href="#" class="single-icon"><i class="ti-bag"></i> <span class="total-count">2</span></a>
+									<a href="{% url 'cart' %}" class="single-icon"><i class="ti-bag"></i> <span class="total-count">2</span></a>
 									<!-- Shopping Item -->
 									<div class="shopping-item">
 										<div class="dropdown-cart-header">
 											<span>2 Items</span>
-											<a href="#">View Cart</a>
+											<a href="{% url 'cart' %}">View Cart</a>
 										</div>
 										<ul class="shopping-list">
 											<li>
 												<a href="#" class="remove" title="Remove this item"><i class="fa fa-remove"></i></a>
-												<a class="cart-img" href="#"><img src="https://via.placeholder.com/70x70" alt="#"></a>
+												<a class="cart-img" href="#"><img src="https://dummyimage.com/70x70" alt="#"></a>
 												<h4><a href="#">Capacitor 1000uF</a></h4>
 												<p class="quantity">1x - <span class="amount">TZS 199.00</span></p>
 											</li>
 											<li>
 												<a href="#" class="remove" title="Remove this item"><i class="fa fa-remove"></i></a>
-												<a class="cart-img" href="#"><img src="https://via.placeholder.com/70x70" alt="#"></a>
+												<a class="cart-img" href="#"><img src="https://dummyimage.com/70x70" alt="#"></a>
 												<h4><a href="#">Resistor 200k</a></h4>
 												<p class="quantity">1x - <span class="amount">TZS 199.00</span></p>
 											</li>
@@ -108,7 +108,7 @@
 												<span>Total</span>
 												<span class="total-amount">TZS 399.00</span>
 											</div>
-											<a href="checkout.html" class="btn animate">Checkout</a>
+											<a href="{% url 'checkout' %}" class="btn animate">Checkout</a>
 										</div>
 									</div>
 									<!--/ End Shopping Item -->
@@ -130,23 +130,23 @@
 										<div class="navbar-collapse">	
 											<div class="nav-inner">	
 												<ul class="nav main-menu menu navbar-nav">
-													<li class="active"><a href="#">Home</a></li>
-													<li><a href="#">Product</a></li>												
+													<li class="active"><a href="{% url 'home' %}">Home</a></li>
+													<li><a href="{% url 'shop' %}">Product</a></li>
 													<li><a href="#">Service</a></li>
 													<li><a href="#">Shop<i class="ti-angle-down"></i><span class="new">New</span></a>
 														<ul class="dropdown">
-															<li><a href="shop-grid.html">Shop Grid</a></li>
-															<li><a href="cart.html">Cart</a></li>
-															<li><a href="checkout.html">Checkout</a></li>
+															<li><a href="{% url 'shop' %}">Shop Grid</a></li>
+															<li><a href="{% url 'cart' %}">Cart</a></li>
+															<li><a href="{% url 'checkout' %}">Checkout</a></li>
 														</ul>
 													</li>
 													<li><a href="#">Pages</a></li>									
 													<li><a href="#">Blog<i class="ti-angle-down"></i></a>
 														<ul class="dropdown">
-															<li><a href="blog-single-sidebar.html">Blog Single Sidebar</a></li>
+															<li><a href="#">Blog Single Sidebar</a></li>
 														</ul>
 													</li>
-													<li><a href="contact.html">Contact Us</a></li>
+													<li><a href="{% url 'contact' %}">Contact Us</a></li>
 												</ul>
 											</div>
 										</div>

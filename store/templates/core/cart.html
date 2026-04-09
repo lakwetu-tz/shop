@@ -10,8 +10,8 @@
 				<div class="col-12">
 					<div class="bread-inner">
 						<ul class="bread-list">
-							<li><a href="index1.html">Home<i class="ti-arrow-right"></i></a></li>
-							<li class="active"><a href="blog-single.html">Cart</a></li>
+							<li><a href="{% url 'home' %}">Home<i class="ti-arrow-right"></i></a></li>
+							<li class="active"><a href="{% url 'cart' %}">Cart</a></li>
 						</ul>
 					</div>
 				</div>
@@ -38,33 +38,38 @@
 							</tr>
 						</thead>
 						<tbody>
+							{% for cart in carts %}
 							<tr>
-								<td class="image" data-title="No"><img src="https://via.placeholder.com/100x100" alt="#"></td>
+								<td class="image" data-title="No"><img src="https://dummyimage.com/100x100" alt="#"></td>
 								<td class="product-des" data-title="Description">
-									<p class="product-name"><a href="#">Women Dress</a></p>
-									<p class="product-des">Maboriosam in a tonto nesciung eget  distingy magndapibus.</p>
+									<p class="product-name"><a href="#">{{ cart.item.title }}</a></p>
+									<p class="product-des">{{ cart.item.description|truncatewords:10 }}</p>
 								</td>
-								<td class="price" data-title="Price"><span>$110.00 </span></td>
+								<td class="price" data-title="Price"><span>TZS {{ cart.item.price }} </span></td>
 								<td class="qty" data-title="Qty"><!-- Input Order -->
 									<div class="input-group">
 										<div class="button minus">
-											<button type="button" class="btn btn-primary btn-number" disabled="disabled" data-type="minus" data-field="quant[1]">
+											<button type="button" class="btn btn-primary btn-number" disabled="disabled" data-type="minus" data-field="quant[{{ cart.id }}]">
 												<i class="ti-minus"></i>
 											</button>
 										</div>
-										<input type="text" name="quant[1]" class="input-number"  data-min="1" data-max="100" value="1">
+										<input type="text" name="quant[{{ cart.id }}]" class="input-number"  data-min="1" data-max="100" value="{{ cart.quantity }}">
 										<div class="button plus">
-											<button type="button" class="btn btn-primary btn-number" data-type="plus" data-field="quant[1]">
+											<button type="button" class="btn btn-primary btn-number" data-type="plus" data-field="quant[{{ cart.id }}]">
 												<i class="ti-plus"></i>
 											</button>
 										</div>
 									</div>
 									<!--/ End Input Order -->
 								</td>
-								<td class="total-amount" data-title="Total"><span>$220.88</span></td>
+								<td class="total-amount" data-title="Total"><span>TZS {{ cart.get_total }}</span></td>
 								<td class="action" data-title="Remove"><a href="#"><i class="ti-trash remove-icon"></i></a></td>
 							</tr>
-							
+							{% empty %}
+							<tr>
+								<td colspan="6" class="text-center">Your cart is empty.</td>
+							</tr>
+							{% endfor %}
 						</tbody>
 					</table>
 					<!--/ End Shopping Summery -->
@@ -91,14 +96,14 @@
 							<div class="col-lg-4 col-md-7 col-12">
 								<div class="right">
 									<ul>
-										<li>Cart Subtotal<span>$330.00</span></li>
+										<li>Cart Subtotal<span>TZS {{ order.get_totals }}</span></li>
 										<li>Shipping<span>Free</span></li>
-										<li>You Save<span>$20.00</span></li>
-										<li class="last">You Pay<span>$310.00</span></li>
+										<li>You Save<span>TZS 0.00</span></li>
+										<li class="last">You Pay<span>TZS {{ order.get_totals }}</span></li>
 									</ul>
 									<div class="button5">
-										<a href="#" class="btn">Checkout</a>
-										<a href="#" class="btn">Continue shopping</a>
+										<a href="{% url 'checkout' %}" class="btn">Checkout</a>
+										<a href="{% url 'shop' %}" class="btn">Continue shopping</a>
 									</div>
 								</div>
 							</div>

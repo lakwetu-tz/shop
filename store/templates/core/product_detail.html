@@ -1,0 +1,82 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block body %}
+    <!-- Breadcrumbs -->
+    <div class="breadcrumbs">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <div class="bread-inner">
+                        <ul class="bread-list">
+                            <li><a href="{% url 'home' %}">Home<i class="ti-arrow-right"></i></a></li>
+                            <li class="active"><a href="#">{{ product.name }}</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- End Breadcrumbs -->
+
+    <!-- Shop Single -->
+    <section class="shop single section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-6 col-12">
+                    <div class="product-gallery">
+                        <div class="flexslider-thumbnails">
+                            <ul class="slides">
+                                <li data-thumb="{{ product.image.url }}">
+                                    <img src="{{ product.image.url }}" alt="#" style="width: 100%; height: 600px; object-fit: cover;">
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6 col-12">
+                    <div class="product-des">
+                        <div class="short">
+                            <h4>{{ product.name }}</h4>
+                            <div class="rating-main">
+                                <ul class="rating">
+                                    <li><i class="fa fa-star"></i></li>
+                                    <li><i class="fa fa-star"></i></li>
+                                    <li><i class="fa fa-star"></i></li>
+                                    <li><i class="fa fa-star"></i></li>
+                                    <li><i class="fa fa-star-half-full"></i></li>
+                                </ul>
+                                <a href="#" class="total-review">(102) Review</a>
+                            </div>
+                            <p class="price"><span class="discount">TZS {{ product.price }}</span>{% if product.old_price %}<s>TZS {{ product.old_price }}</s>{% endif %}</p>
+                            <p class="description">{{ product.description }}</p>
+                        </div>
+                        <div class="product-buy">
+                            <div class="quantity">
+                                <h6>Quantity :</h6>
+                                <div class="input-group">
+                                    <div class="button minus">
+                                        <button type="button" class="btn btn-primary btn-number" disabled="disabled" data-type="minus" data-field="quant[1]">
+                                            <i class="ti-minus"></i>
+                                        </button>
+                                    </div>
+                                    <input type="text" name="quant[1]" class="input-number" data-min="1" data-max="1000" value="1">
+                                    <div class="button plus">
+                                        <button type="button" class="btn btn-primary btn-number" data-type="plus" data-field="quant[1]">
+                                            <i class="ti-plus"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="add-to-cart">
+                                <a href="{% url 'add-to-cart' product.id %}" class="btn">Add to cart</a>
+                                <a href="#" class="btn min"><i class="ti-heart"></i></a>
+                            </div>
+                            <p class="cat">Category :<a href="#">{{ product.category.title }}</a></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock body %}
