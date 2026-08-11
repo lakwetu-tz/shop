@@ -1,0 +1,47 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block body %}
+	<!-- Breadcrumbs -->
+	<div class="breadcrumbs">
+		<div class="container">
+			<div class="row">
+				<div class="col-12">
+					<div class="bread-inner">
+						<ul class="bread-list">
+							<li><a href="{% url 'home' %}">Home<i class="ti-arrow-right"></i></a></li>
+							<li><a href="{% url 'blog' %}">Blog<i class="ti-arrow-right"></i></a></li>
+							<li class="active"><a href="#">{{ post.title }}</a></li>
+						</ul>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- End Breadcrumbs -->
+
+	<section class="blog-single section">
+		<div class="container">
+			<div class="row">
+				<div class="col-lg-10 offset-lg-1 col-12">
+					<div class="blog-single-main">
+						{% if post.image %}
+						<div class="image">
+							<img src="{{ post.image.url }}" alt="{{ post.title }}">
+						</div>
+						{% endif %}
+						<div class="blog-detail">
+							<h2 class="blog-title">{{ post.title }}</h2>
+							<div class="blog-meta">
+								<span class="author"><a href="#"><i class="fa fa-calendar"></i>{{ post.created|date:"d F, Y" }}</a></span>
+							</div>
+							<div class="content">
+								{{ post.content|linebreaks }}
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+{% endblock body %}

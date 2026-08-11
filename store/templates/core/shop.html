@@ -1,5 +1,6 @@
 {% extends "core/base.html" %}
 {% load static %}
+{% load core_extras %}
 
 {% block body %}
 		
@@ -31,7 +32,7 @@
 									<h3 class="title">Categories</h3>
 									<ul class="categor-list">
 										{% for category in categories %}
-										<li><a href="#">{{ category.title }}</a></li>
+										<li><a href="{% url 'shop' %}?category={{ category.slug }}" class="{% if selected_category == category.slug %}active{% endif %}">{{ category.title }}</a></li>
 										{% empty %}
 										<li><a href="#">Sensors</a></li>
 										<li><a href="#">Tools</a></li>
@@ -45,42 +46,34 @@
 										<h3 class="title">Shop by Price</h3>
 										<div class="price-filter">
 											<div class="price-filter-inner">
-												<div id="slider-range"></div>
+												<form method="get" action="{% url 'shop' %}">
 													<div class="price_slider_amount">
-													<div class="label-input">
-														<span>Range:</span><input type="text" id="amount" name="price" placeholder="Add Your Price"/>
+														<div class="label-input">
+															<span>Min:</span><input type="number" name="min" value="{{ min_price }}" placeholder="TZS">
+															<span>Max:</span><input type="number" name="max" value="{{ max_price }}" placeholder="TZS">
+														</div>
+														{% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+														<button type="submit" class="btn" style="margin-top:10px;">Filter</button>
 													</div>
-												</div>
+												</form>
 											</div>
 										</div>
-										<ul class="check-box-list">
-											<li>
-												<label class="checkbox-inline" for="1"><input name="news" id="1" type="checkbox">TZS 5k - 20k<span class="count">(3)</span></label>
-											</li>
-											<li>
-												<label class="checkbox-inline" for="2"><input name="news" id="2" type="checkbox">TZS 20k - 50k<span class="count">(5)</span></label>
-											</li>
-											<li>
-												<label class="checkbox-inline" for="3"><input name="news" id="3" type="checkbox">TZS 50k+<span class="count">(8)</span></label>
-											</li>
-										</ul>
 									</div>
 									<!--/ End Shop By Price -->
 								<!-- Single Widget -->
 								<div class="single-widget recent-post">
 									<h3 class="title">Recent post</h3>
-									<!-- Single Post -->
 									{% for product in products|slice:":3" %}
 									<div class="single-post first">
 										<div class="image">
 											{% if product.image %}
-											<img src="{{ product.image.url }}" alt="#">
+											<img src="{{ product.image.url }}" alt="{{ product.name }}">
 											{% else %}
 											<img src="https://dummyimage.com/75x75" alt="#">
 											{% endif %}
 										</div>
 										<div class="content">
-											<h5><a href="#">{{ product.name }}</a></h5>
+											<h5><a href="{% url 'product_detail' product.slug %}">{{ product.name }}</a></h5>
 											<p class="price">TZS {{ product.price }}</p>
 										</div>
 									</div>
@@ -96,27 +89,10 @@
 								<div class="shop-top">
 									<div class="shop-shorter">
 										<div class="single-shorter">
-											<label>Show :</label>
-											<select>
-												<option selected="selected">09</option>
-												<option>15</option>
-												<option>25</option>
-												<option>30</option>
-											</select>
-										</div>
-										<div class="single-shorter">
-											<label>Sort By :</label>
-											<select>
-												<option selected="selected">Name</option>
-												<option>Price</option>
-												<option>Size</option>
-											</select>
+											<label>Products :</label>
+											<span>{{ products.paginator.count }} found</span>
 										</div>
 									</div>
-									<ul class="view-mode">
-										<li class="active"><a href="#"><i class="fa fa-th-large"></i></a></li>
-										<li><a href="#"><i class="fa fa-th-list"></i></a></li>
-									</ul>
 								</div>
 								<!--/ End Shop Top -->
 							</div>
@@ -124,34 +100,7 @@
 						<div class="row">
 							{% for product in products %}
 							<div class="col-lg-4 col-md-6 col-12">
-								<div class="single-product">
-									<div class="product-img">
-										<a href="#">
-											{% if product.image %}
-											<img class="default-img" src="{{ product.image.url }}" alt="#">
-											<img class="hover-img" src="{{ product.image.url }}" alt="#">
-											{% else %}
-											<img class="default-img" src="https://dummyimage.com/550x750" alt="#">
-											<img class="hover-img" src="https://dummyimage.com/550x750" alt="#">
-											{% endif %}
-										</a>
-										<div class="button-head">
-											<div class="product-action">
-												<a data-toggle="modal" data-target="#exampleModal" title="Quick View" href="#"><i class=" ti-eye"></i><span>Quick Shop</span></a>
-												<a title="Wishlist" href="#"><i class=" ti-heart "></i><span>Add to Wishlist</span></a>
-											</div>
-											<div class="product-action-2">
-												<a title="Add to cart" href="{% url 'add-to-cart' product.id %}">Add to cart</a>
-											</div>
-										</div>
-									</div>
-									<div class="product-content">
-										<h3><a href="#">{{ product.name }}</a></h3>
-										<div class="product-price">
-											<span>TZS {{ product.price }}</span>
-										</div>
-									</div>
-								</div>
+								{% include 'core/includes/product_card.html' %}
 							</div>
 							{% empty %}
 							<div class="col-12 text-center">
@@ -159,6 +108,21 @@
 							</div>
 							{% endfor %}
 						</div>
+						{% if products.has_other_pages %}
+						<div class="row">
+							<div class="col-12">
+								<div class="pagination justify-content-center" style="margin-top:20px;">
+									{% if products.has_previous %}
+									<a class="btn btn-outline-secondary" href="?page={{ products.previous_page_number }}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if min_price %}&min={{ min_price }}{% endif %}{% if max_price %}&max={{ max_price }}{% endif %}">Prev</a>
+									{% endif %}
+									<span class="align-self-center mx-3">Page {{ products.number }} of {{ products.paginator.num_pages }}</span>
+									{% if products.has_next %}
+									<a class="btn btn-outline-secondary" href="?page={{ products.next_page_number }}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if min_price %}&min={{ min_price }}{% endif %}{% if max_price %}&max={{ max_price }}{% endif %}">Next</a>
+									{% endif %}
+								</div>
+							</div>
+						</div>
+						{% endif %}
 					</div>
 				</div>
 			</div>

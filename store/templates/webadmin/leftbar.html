@@ -1,244 +1,73 @@
 {% load static %}
-<div class="left-side-menu">
-  <!-- LOGO -->
-  {% if messages %}
-  <div class="alert alert-success alert-dismissible">
-    {% for message in messages %}
-    <p>{{ message }}</p>
-    {% endfor %}
-  </div>
-  {% endif %}
-  <a href="#" class="logo text-center logo-light">
-    <span class="logo-lg">
-      <img src="{% static 'images/logo.png' %}" alt="" height="16" />
-    </span>
-    <span class="logo-sm">
-      <img src="{% static 'images/logo_sm.png' %}" alt="" height="16" />
-    </span>
-  </a>
-  <!-- LOGO -->
-  <a href="#" class="logo text-center logo-dark">
-    <span class="logo-lg">
-      <img src="{% static 'images/logo-dark.png' %}" alt="" height="16" />
-    </span>
-    <span class="logo-sm">
-      <img src="{% static 'images/logo_sm_dark.png' %}" alt="" height="16" />
-    </span>
-  </a>
+<aside id="wa-sidebar" class="wa-sidebar" aria-label="Admin navigation">
+    <div class="wa-sidebar-head">
+        <a class="wa-brand" href="{% url 'webadmin' %}">
+            <i class="fa fa-cube" style="color:#6fd178; font-size:18px;"></i>
+            <span>Kamba<small>Admin</small></span>
+        </a>
+    </div>
 
-  <div class="h-100" id="left-side-menu-container" data-simplebar>
-    <!--- Sidemenu -->
-    <ul class="metismenu side-nav">
-      <li class="side-nav-title side-nav-item">Navigation</li>
-      <li class="side-nav-item">
-        <a href="#" class="side-nav-link">
-          <i class="uil-home-alt"></i>
-          <span> Dashboards </span>
-        </a>
-      </li>
-      <li class="side-nav-title side-nav-item">Posts</li>
-      <li class="side-nav-item">
-        <a href="#" class="side-nav-link">
-          <i class="uil-calender"></i>
-          <span> Add Component </span>
-        </a>
-      </li>
-      <li class="side-nav-item">
-        <a href="#" class="side-nav-link">
-          <i class="uil-calender"></i>
-          <span> All Component </span>
-        </a>
-      </li>
-      <li class="side-nav-item">
-        <a href="#" class="side-nav-link">
-          <i class="uil-calender"></i>
-          <span> Add Left Menu Category </span>
-        </a>
-      </li>
-      <li class="side-nav-item">
-        <a href="#" class="side-nav-link">
-          <i class="uil-calender"></i>
-          <span> Add Top Three Category </span>
-        </a>
-      </li>
-      <li class="side-nav-item">
-        <a href="#" class="side-nav-link">
-          <i class="uil-calender"></i>
-          <span> Add Middle Menu Category </span>
-        </a>
-      </li>
-      <li class="side-nav-item">
-        <a href="#" class="side-nav-link">
-          <i class="uil-calender"></i>
-          <span> All Category </span>
-        </a>
-      </li>
-      <li class="side-nav-item">
-        <a href="#" class="side-nav-link">
-          <i class="uil-calender"></i>
-          <span> Add Sub-sub Category </span>
-        </a>
-      </li>
-      <li class="side-nav-item">
-        <a href="#" class="side-nav-link">
-          <i class="uil-calender"></i>
-          <span> All Sub-sub Category </span>
-        </a>
-      </li>
-      <li class="side-nav-item">
-        <a href="#" class="side-nav-link">
-          <i class="uil-calender"></i>
-          <span> Add Blog </span>
-        </a>
-      </li>
-      <li class="side-nav-item">
-        <a href="#" class="side-nav-link">
-          <i class="uil-calender"></i>
-          <span> All Blog </span>
-        </a>
-      </li>
-      <li class="side-nav-item">
-        <a href="#" class="side-nav-link">
-          <i class="uil-calender"></i>
-          <span> Add Project </span>
-        </a>
-      </li>
-      <li class="side-nav-item">
-        <a href="#" class="side-nav-link">
-          <i class="uil-calender"></i>
-          <span> All Project </span>
-        </a>
-      </li>
-      <li class="side-nav-item">
-        <a href="#" class="side-nav-link">
-          <i class="uil-calender"></i>
-          <span> All Users </span>
-        </a>
-      </li>
-      <li class="side-nav-item">
-        <a href="#" class="side-nav-link">
-          <i class="uil-calender"></i>
-          <span> All Orders </span>
-        </a>
-      </li>
-      <li class="side-nav-item">
-        <a href="#" class="side-nav-link">
-          <i class="uil-calender"></i>
-          <span> Add Videos </span>
-        </a>
-      </li>
-      <li class="side-nav-item">
-        <a href="#" class="side-nav-link">
-          <i class="uil-calender"></i>
-          <span> All Videos </span>
-        </a>
-      </li>
-      <li class="side-nav-item">
-        <a href="#" class="side-nav-link">
-          <i class="uil-calender"></i>
-          <span> All Frequnetly Asked Questions </span>
-        </a>
-      </li>
-      <li class="side-nav-item">
-        <a href="#" class="side-nav-link">
-          <i class="uil-calender"></i>
-          <span> Add Frequnetly Asked Questions </span>
-        </a>
-      </li>
-      <li class="side-nav-item">
-        <a href="#" class="side-nav-link">
-          <i class="uil-calender"></i>
-          <span> All Timings </span>
-        </a>
-      </li>
-      <li class="side-nav-item">
-        <a href="#" class="side-nav-link">
-          <i class="uil-calender"></i>
-          <span> Add Timings </span>
-        </a>
-      </li>
-      <li class="side-nav-item">
-        <a href="#" class="side-nav-link">
-          <i class="uil-calender"></i>
-          <span> All Features </span>
-        </a>
-      </li>
-      <li class="side-nav-item">
-        <a href="#" class="side-nav-link">
-          <i class="uil-calender"></i>
-          <span> Add Features </span>
-        </a>
-      </li>
-      <li class="side-nav-item">
-        <a href="#" class="side-nav-link">
-          <i class="uil-calender"></i>
-          <span> All Curriculam </span>
-        </a>
-      </li>
-      <li class="side-nav-item">
-        <a href="#" class="side-nav-link">
-          <i class="uil-calender"></i>
-          <span> Add Curriculam </span>
-        </a>
-      </li>
-      <li class="side-nav-item">
-        <a href="#" class="side-nav-link">
-          <i class="uil-calender"></i>
-          <span> All Blank Pages </span>
-        </a>
-      </li>
-      <li class="side-nav-item">
-        <a href="#" class="side-nav-link">
-          <i class="uil-calender"></i>
-          <span> Add Blank Pages </span>
-        </a>
-      </li>
-      <li class="side-nav-item">
-        <a href="#" class="side-nav-link">
-          <i class="uil-calender"></i>
-          <span> All Terms and Conditions for Blank Pages </span>
-        </a>
-      </li>
-      <li class="side-nav-item">
-        <a href="#" class="side-nav-link">
-          <i class="uil-calender"></i>
-          <span> Add Terms and Conditions of Blank Pages </span>
-        </a>
-      </li>
-      <li class="side-nav-item">
-        <a href="#" class="side-nav-link">
-          <i class="uil-calender"></i>
-          <span> All Admin Reviews </span>
-        </a>
-      </li>
-      <li class="side-nav-item">
-        <a href="#" class="side-nav-link">
-          <i class="uil-calender"></i>
-          <span> Add Admin Reviews </span>
-        </a>
-      </li>
-      <li class="side-nav-item">
-        <a href="#" class="side-nav-link">
-          <i class="uil-calender"></i>
-          <span> All Offers or Ribbons </span>
-        </a>
-      </li>
-      <li class="side-nav-item">
-        <a href="#" class="side-nav-link">
-          <i class="uil-calender"></i>
-          <span> Add Offers or Ribbons </span>
-        </a>
-      </li>
-      <li class="side-nav-item">
-        <a href="#" class="side-nav-link">
-          <i class="uil-calender"></i>
-          <span> Send Message </span>
-        </a>
-      </li>
-    </ul>
-    <!-- end Help Box -->
-    <!-- End Sidebar -->
-    <div class="clearfix"></div>
-  </div>
-  <!-- Sidebar -left -->
-</div>
+    <nav class="wa-sidebar-scroll">
+        <div class="wa-nav-group">Overview</div>
+        <ul class="list-unstyled mb-0">
+            <li class="wa-nav-item {% if wa_active == 'dashboard' %}active{% endif %}">
+                <a class="wa-nav-link" href="{% url 'webadmin' %}"><i class="fa fa-gauge-high"></i>Dashboard</a>
+            </li>
+        </ul>
+
+        <div class="wa-nav-group">Catalog</div>
+        <ul class="list-unstyled mb-0">
+            <li class="wa-nav-item {% if wa_active == 'products' %}active{% endif %}">
+                <a class="wa-nav-link" href="{% url 'wa_products' %}"><i class="fa fa-box-open"></i>Products</a>
+            </li>
+            <li class="wa-nav-item {% if wa_active == 'categories' %}active{% endif %}">
+                <a class="wa-nav-link" href="{% url 'wa_categories' %}"><i class="fa fa-tags"></i>Categories</a>
+            </li>
+        </ul>
+
+        <div class="wa-nav-group">Sales</div>
+        <ul class="list-unstyled mb-0">
+            <li class="wa-nav-item {% if wa_active == 'orders' %}active{% endif %}">
+                <a class="wa-nav-link" href="{% url 'wa_orders' %}"><i class="fa fa-cart-shopping"></i>Orders</a>
+            </li>
+            <li class="wa-nav-item {% if wa_active == 'customers' %}active{% endif %}">
+                <a class="wa-nav-link" href="{% url 'wa_customers' %}"><i class="fa fa-users"></i>Customers</a>
+            </li>
+            <li class="wa-nav-item {% if wa_active == 'coupons' %}active{% endif %}">
+                <a class="wa-nav-link" href="{% url 'wa_coupons' %}"><i class="fa fa-ticket"></i>Coupons</a>
+            </li>
+        </ul>
+
+        <div class="wa-nav-group">Content</div>
+        <ul class="list-unstyled mb-0">
+            <li class="wa-nav-item {% if wa_active == 'blog' %}active{% endif %}">
+                <a class="wa-nav-link" href="{% url 'wa_blog' %}"><i class="fa fa-newspaper"></i>Blog</a>
+            </li>
+            <li class="wa-nav-item {% if wa_active == 'homepage' %}active{% endif %}">
+                <a class="wa-nav-link" href="{% url 'wa_slides' %}"><i class="fa fa-house"></i>Homepage</a>
+            </li>
+        </ul>
+
+        <div class="wa-nav-group">Community</div>
+        <ul class="list-unstyled mb-0">
+            <li class="wa-nav-item {% if wa_active == 'reviews' %}active{% endif %}">
+                <a class="wa-nav-link" href="{% url 'wa_reviews' %}"><i class="fa fa-star"></i>Reviews</a>
+            </li>
+            <li class="wa-nav-item {% if wa_active == 'comments' %}active{% endif %}">
+                <a class="wa-nav-link" href="{% url 'wa_comments' %}"><i class="fa fa-comment"></i>Comments</a>
+            </li>
+            <li class="wa-nav-item {% if wa_active == 'newsletter' %}active{% endif %}">
+                <a class="wa-nav-link" href="{% url 'wa_newsletter' %}"><i class="fa fa-envelope-open-text"></i>Newsletter</a>
+            </li>
+        </ul>
+
+        <div class="wa-nav-group">System</div>
+        <ul class="list-unstyled mb-0">
+            <li class="wa-nav-item {% if wa_active == 'settings' %}active{% endif %}">
+                <a class="wa-nav-link" href="{% url 'wa_settings' %}"><i class="fa fa-gear"></i>Settings</a>
+            </li>
+        </ul>
+    </nav>
+
+    <div class="wa-sidebar-footer">{{ request.user.email }}</div>
+</aside>

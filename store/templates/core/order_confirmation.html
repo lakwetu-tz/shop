@@ -1,0 +1,76 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block body %}
+
+<!-- Breadcrumbs -->
+<div class="breadcrumbs">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <div class="bread-inner">
+                    <ul class="bread-list">
+                        <li><a href="{% url 'home' %}">Home<i class="ti-arrow-right"></i></a></li>
+                        <li class="active"><a href="#">Order Confirmation</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- End Breadcrumbs -->
+
+<!-- Start Order Confirmation -->
+<section class="shop order-confirmation section">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <div class="order-confirm-box text-center">
+                    <div class="confirm-icon">
+                        <i class="ti-check"></i>
+                    </div>
+                    <h2>Thank you, {{ order.full_name|default:order.user.get_full_name }}!</h2>
+                    <p>Your order has been placed successfully. We'll contact you shortly to arrange delivery.</p>
+
+                    <div class="order-info">
+                        <p><strong>Order reference:</strong> {{ ref }}</p>
+                        <p><strong>Placed on:</strong> {{ order.created|date:"F d, Y" }} at {{ order.created|time:"H:i" }}</p>
+                        <p><strong>Payment method:</strong> {{ order.get_payment_method_display|default:"—" }}</p>
+                        <p><strong>Status:</strong> {{ order.get_status_display }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-5">
+            <div class="col-12">
+                <div class="order-details">
+                    <div class="single-widget">
+                        <h2>YOUR ORDER</h2>
+                        <div class="content">
+                            <ul>
+                                {% for cart in items %}
+                                <li>{{ cart.item.name }} × {{ cart.quantity }}<span>TZS {{ cart.get_total|floatformat:0 }}</span></li>
+                                {% endfor %}
+                                {% if order.coupon %}
+                                <li>Coupon ({{ order.coupon.code }})<span>-TZS {{ order.coupon.amount|floatformat:0 }}</span></li>
+                                {% endif %}
+                                <li>Shipping<span>TZS 0.00</span></li>
+                                <li class="last">Total<span>TZS {{ order.total|floatformat:0 }}</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-12 text-center">
+                <a href="{% url 'shop' %}" class="btn">Continue Shopping</a>
+            </div>
+        </div>
+    </div>
+</section>
+<!--/ End Order Confirmation -->
+
+{% endblock body %}

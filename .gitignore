@@ -1,1 +1,26 @@
-./env
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+
+# Django
+db.sqlite3
+db.sqlite3-journal
+staticfiles/
+media/
+
+# Secrets / env
+.env
+.env.*
+
+# Virtualenv
+env/
+.venv/
+venv/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+*.swp

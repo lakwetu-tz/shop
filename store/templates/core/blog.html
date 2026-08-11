@@ -1,0 +1,49 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block body %}
+	<!-- Breadcrumbs -->
+	<div class="breadcrumbs">
+		<div class="container">
+			<div class="row">
+				<div class="col-12">
+					<div class="bread-inner">
+						<ul class="bread-list">
+							<li><a href="{% url 'home' %}">Home<i class="ti-arrow-right"></i></a></li>
+							<li class="active"><a href="{% url 'blog' %}">Blog</a></li>
+						</ul>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- End Breadcrumbs -->
+
+	<section class="blog-single section">
+		<div class="container">
+			<div class="row">
+				{% for post in posts %}
+				<div class="col-lg-4 col-md-6 col-12">
+					<div class="shop-single-blog">
+						{% if post.image %}
+						<img src="{{ post.image.url }}" alt="{{ post.title }}">
+						{% else %}
+						<img src="https://dummyimage.com/370x300" alt="{{ post.title }}">
+						{% endif %}
+						<div class="content">
+							<p class="date">{{ post.created|date:"d F, Y. l" }}</p>
+							<a href="{% url 'blog_detail' post.slug %}" class="title">{{ post.title }}</a>
+							{% if post.excerpt %}<p>{{ post.excerpt|truncatewords:30 }}</p>{% endif %}
+							<a href="{% url 'blog_detail' post.slug %}" class="more-btn">Continue Reading</a>
+						</div>
+					</div>
+				</div>
+				{% empty %}
+				<div class="col-12 text-center">
+					<p>No blog posts yet. Check back soon!</p>
+				</div>
+				{% endfor %}
+			</div>
+		</div>
+	</section>
+{% endblock body %}

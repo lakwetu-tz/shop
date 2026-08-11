@@ -1,0 +1,30 @@
+{% extends 'webadmin/base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="wa-page-header">
+    <div class="wa-breadcrumb"><a href="{% url 'wa_blog' %}">Blog</a></div>
+    <h1 class="wa-page-title">{{ title }}</h1>
+</div>
+
+<form method="post" enctype="multipart/form-data" class="wa-form">
+    {% csrf_token %}
+    <div class="wa-form-section">
+        <div class="wa-form-section-body">
+            <div class="wa-form-grid">
+                {% include 'webadmin/partials/form_field.html' with field=form.title %}
+                {% include 'webadmin/partials/form_field.html' with field=form.slug %}
+            </div>
+            {% include 'webadmin/partials/form_field.html' with field=form.image %}
+            {% include 'webadmin/partials/form_field.html' with field=form.excerpt %}
+            {% include 'webadmin/partials/form_field.html' with field=form.content %}
+            <div class="d-flex align-items-center gap-2">
+                {{ form.active }} <label class="wa-form-help mb-0" for="{{ form.active.id_for_label }}">Publish this post</label>
+            </div>
+        </div>
+    </div>
+    <div class="wa-form-actions">
+        <button type="submit" class="wa-btn wa-btn-primary" data-loading="Saving…"><i class="fa fa-floppy-disk"></i>Save post</button>
+        <a class="wa-btn wa-btn-secondary" href="{% url 'wa_blog' %}">Cancel</a>
+    </div>
+</form>
+{% endblock %}

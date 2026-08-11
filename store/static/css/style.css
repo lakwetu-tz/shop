@@ -1711,13 +1711,7 @@ Version:1.0
 /*======================================
    Start Single Product CSS
 ========================================*/
-.product-img {
-    width: 550px;
-    height: 750px;
-    object-fit: cover;        /* Crops to fill while preserving aspect ratio */
-    object-position: center;  /* Centers the image */
-    display: block;
-}
+
 
 .product-area .nav-tabs {
 	text-align: center;
@@ -1757,18 +1751,22 @@ Version:1.0
 /* Sinlge Product */
 .single-product{
 	margin-top:50px;
+	margin-right: 20px;
 }
 .single-product .product-img {
   position: relative;
   overflow: hidden;
   cursor:pointer;
+
 }
 .single-product .product-img a {
   display: block;
   position: relative;
 }
 .single-product .product-img a img {
-  width: 100%;
+      width: 100%;
+      aspect-ratio: 550 / 750;
+      object-fit: cover;
 }
 .single-product .product-img a img.hover-img {
   position: absolute;
@@ -4844,6 +4842,10 @@ Version:1.0
 	background:#061735;
 	border-color:transparent;
 }
+
+.header.shop .all-category .main-category {
+     display: none;
+ }
 /*=============================
 	/End 404 Error CSS
 ===============================*/
@@ -4931,6 +4933,9 @@ Version:1.0
 .footer .social ul li a:hover{
 	color:#061735;
 }
+ .header.shop .all-category.active .main-category {
+     display: block;
+ }
 /* Copyright */
 .footer .copyright{
 
@@ -4950,6 +4955,166 @@ Version:1.0
 	color:#fff;
 	text-decoration:underline;
 }
+.header.shop .all-category:hover .main-category {
+     display: block;
+ }
 /*=============================
 	End Footer CSS
 ===============================*/
+
+/*======================================
+   Product Detail Enhanced UI
+========================================*/
+.product-gallery-container {
+    background: #fdfdfd;
+    border: 1px solid #f0f0f0;    border-radius: 12px;
+    overflow: hidden;
+    position: sticky;
+    top: 20px;
+}
+.product-main-img {
+    width: 100%;
+    height: auto;
+    min-height: 400px;
+    object-fit: contain;
+    padding: 20px;
+}
+.product-meta-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    background: #e8f5e9;
+    color: #2e7d32;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+.price-tag {
+    font-size: 32px;
+    color: #AF0000;
+    font-weight: 800;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+}
+.action-buttons .btn-cart {
+    background: #061735;
+    color: #fff;
+    border: none;
+    padding: 15px;
+    font-weight: 700;
+    transition: 0.3s;
+}
+.action-buttons .btn-cart:hover {
+    background: #AF0000;
+    transform: translateY(-2px);
+}
+
+/* Tutorial & Blog Section */
+.tutorial-section {
+    line-height: 1.8;
+}
+.info-box {
+    background: #f0f7ff;
+    border-left: 4px solid #007bff;
+    padding: 20px;
+    margin: 25px 0;
+}
+.code-block {
+    background: #282c34;
+    color: #abb2bf;
+    padding: 20px;
+    border-radius: 8px;
+    font-family: 'Courier New', monospace;
+    margin: 20px 0;
+    font-size: 14px;
+}
+.code-header {
+    display: flex;
+    justify-content: space-between;
+    color: #61afef;
+    margin-bottom: 10px;
+    font-size: 12px;
+    border-bottom: 1px solid #3e4451;
+}
+
+/* Related Products Grid */
+.related-card {
+    border: 1px solid #eee;
+    border-radius: 10px;
+    transition: 0.3s;
+    margin-bottom: 30px;
+}
+.related-card:hover {
+    box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+}
+/* =====================================
+   Kamba overrides
+========================================*/
+.single-product .product-img .product-action-2 form {
+    display: inline-block;
+}
+.single-product .product-img .product-action-2 .add-cart-btn {
+    background: transparent;
+    border: none;
+    color: #AF0000;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    line-height: 1;
+    padding: 0;
+    cursor: pointer;
+    font-family: inherit;
+}
+.single-product .product-img .product-action-2 .add-cart-btn:hover {
+    color: #061735;
+}
+.single-product .product-img .product-action-2 .add-cart-btn:focus {
+    outline: none;
+}
+.sale-tag {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: #AF0000;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 3px;
+    z-index: 5;
+}
+.single-product .product-content .product-price .old-price {
+    display: block;
+    text-decoration: line-through;
+    color: #999;
+    font-size: 12px;
+}
+.shop-home-list .single-list .list-image form {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+}
+.shop-home-list .single-list .list-image .buy {
+    border: none;
+    cursor: pointer;
+}
+.quantity-update {
+    display: inline-block;
+}
+.quantity-update .qty-input {
+    width: 60px;
+    text-align: center;
+    border: 1px solid #ddd;
+    padding: 6px;
+}
+.quickview-content .qv-price {
+    color: #AF0000;
+    font-size: 26px;
+    font-weight: 700;
+}

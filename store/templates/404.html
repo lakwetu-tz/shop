@@ -1,0 +1,27 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block body %}
+<div class="breadcrumbs">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <div class="bread-inner">
+                    <ul class="bread-list">
+                        <li><a href="{% url 'home' %}">Home<i class="ti-arrow-right"></i></a></li>
+                        <li class="active"><a href="#">404</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<section class="shopping-cart section">
+    <div class="container text-center">
+        <h1 style="font-size:80px; color:#AF0000; font-weight:800;">404</h1>
+        <h3>Page not found</h3>
+        <p>The page you were looking for doesn't exist or has moved.</p>
+        <a href="{% url 'home' %}" class="btn">Back to Home</a>
+    </div>
+</section>
+{% endblock %}

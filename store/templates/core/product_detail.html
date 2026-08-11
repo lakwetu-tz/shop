@@ -1,7 +1,147 @@
 {% extends "core/base.html" %}
 {% load static %}
+{% load humanize %}
 
 {% block body %}
+<style>
+    /* Custom Product Detail Styles */
+    .product-gallery-container {
+        background: #fdfdfd;
+        border: 1px solid #f0f0f0;
+        border-radius: 12px;
+        overflow: hidden;
+        position: sticky;
+        top: 20px;
+    }
+    .product-main-img {
+        width: 100%;
+        height: auto;
+        min-height: 400px;
+        object-fit: contain;
+        padding: 20px;
+        transition: transform 0.3s ease;
+    }
+
+    /* Thumbnail Gallery */
+    .thumb-gallery {
+        display: flex;
+        gap: 10px;
+        padding: 0 20px 20px;
+        overflow-x: auto;
+    }
+    .thumb-item {
+        width: 70px;
+        height: 70px;
+        border: 2px solid #eee;
+        border-radius: 8px;
+        cursor: pointer;
+        object-fit: cover;
+        transition: 0.3s;
+    }
+    .thumb-item:hover, .thumb-item.active {
+        border-color: #061735;
+    }
+
+    .product-meta-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        background: #e8f5e9;
+        color: #2e7d32;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+    .price-tag {
+        font-size: 32px;
+        color: #d32f2f;
+        font-weight: 800;
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+    }
+    .old-price {
+        font-size: 18px;
+        color: #999;
+        text-decoration: line-through;
+        font-weight: 400;
+    }
+    .action-buttons .btn {
+        border-radius: 6px;
+        padding: 12px 25px;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+    .btn-cart {
+        background: #061735;
+        color: #fff;
+        border: none;
+    }
+    .btn-cart:hover {
+        background: #AF0000;
+        color: #fff;
+        transform: translateY(-2px);
+    }
+    .btn-wishlist {
+        background: #f5f5f5;
+        color: #333;
+        border: 1px solid #ddd;
+    }
+
+    /* Tabs & Tutorial Styling */
+    .product-info-tabs .nav-tabs {
+        border-bottom: 2px solid #eee;
+    }
+    .product-info-tabs .nav-link {
+        border: none;
+        color: #666;
+        font-weight: 600;
+        padding: 15px 25px;
+        position: relative;
+    }
+    .product-info-tabs .nav-link.active {
+        color: #061735;
+        background: transparent;
+    }
+    .product-info-tabs .nav-link.active::after {
+        content: '';
+        position: absolute;
+        bottom: -2px;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background: #061735;
+    }
+
+    .tutorial-section {
+        line-height: 1.8;
+        color: #444;
+    }
+    .code-block {
+        background: #282c34;
+        color: #abb2bf;
+        padding: 20px;
+        border-radius: 8px;
+        font-family: 'Courier New', Courier, monospace;
+        position: relative;
+        margin: 20px 0;
+        font-size: 14px;
+        overflow-x: auto;
+    }
+
+    .related-card {
+        border: 1px solid #eee;
+        border-radius: 10px;
+        transition: all 0.3s;
+        margin-bottom: 30px;
+        background: #fff;
+    }
+    .related-card:hover {
+        box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        transform: translateY(-5px);
+    }
+</style>
+
     <!-- Breadcrumbs -->
     <div class="breadcrumbs">
         <div class="container">
@@ -10,6 +150,7 @@
                     <div class="bread-inner">
                         <ul class="bread-list">
                             <li><a href="{% url 'home' %}">Home<i class="ti-arrow-right"></i></a></li>
+                            <li><a href="{% url 'shop' %}">Shop<i class="ti-arrow-right"></i></a></li>
                             <li class="active"><a href="#">{{ product.name }}</a></li>
                         </ul>
                     </div>
@@ -17,66 +158,245 @@
             </div>
         </div>
     </div>
-    <!-- End Breadcrumbs -->
 
     <!-- Shop Single -->
-    <section class="shop single section">
+    <section class="shop single section" style="padding-top: 40px;">
         <div class="container">
             <div class="row">
-                <div class="col-lg-6 col-12">
-                    <div class="product-gallery">
-                        <div class="flexslider-thumbnails">
-                            <ul class="slides">
-                                <li data-thumb="{{ product.image.url }}">
-                                    <img src="{{ product.image.url }}" alt="#" style="width: 100%; height: 600px; object-fit: cover;">
-                                </li>
-                            </ul>
+                <div class="col-lg-6 col-md-12 col-12">
+                    <div class="product-gallery-container">
+                        <img src="{{ product.image.url }}" id="main-product-img" alt="{{ product.name }}" class="product-main-img">
+
+                        <!-- Dynamic Gallery Thumbnails -->
+                        {% if product.images.all %}
+                        <div class="thumb-gallery mt-3">
+                            <img src="{{ product.image.url }}" class="thumb-item active" onclick="changeImage('{{ product.image.url }}', this)">
+                            {% for img in product.images.all %}
+                            <img src="{{ img.image.url }}" class="thumb-item" onclick="changeImage('{{ img.image.url }}', this)">
+                            {% endfor %}
                         </div>
+                        {% endif %}
                     </div>
                 </div>
-                <div class="col-lg-6 col-12">
-                    <div class="product-des">
+                <div class="col-lg-6 col-md-12 col-12">
+                    <div class="product-des" style="padding-left: 20px;">
                         <div class="short">
-                            <h4>{{ product.name }}</h4>
-                            <div class="rating-main">
-                                <ul class="rating">
+                            <span class="product-meta-badge"><i class="ti-package"></i> In Stock - Ships Today</span>
+                            <h2 style="font-size: 32px; font-weight: 800; color: #061735; line-height: 1.2; margin-bottom: 10px;">{{ product.name }}</h2>
+                            <div class="rating-main mb-3">
+                                <ul class="rating" style="display: inline-block;">
                                     <li><i class="fa fa-star"></i></li>
                                     <li><i class="fa fa-star"></i></li>
                                     <li><i class="fa fa-star"></i></li>
                                     <li><i class="fa fa-star"></i></li>
                                     <li><i class="fa fa-star-half-full"></i></li>
                                 </ul>
-                                <a href="#" class="total-review">(102) Review</a>
+                                <a href="#reviews" class="total-review" style="margin-left: 10px; color: #666; font-size: 14px;">({{ review_count }} reviews)</a>
                             </div>
-                            <p class="price"><span class="discount">TZS {{ product.price }}</span>{% if product.old_price %}<s>TZS {{ product.old_price }}</s>{% endif %}</p>
-                            <p class="description">{{ product.description }}</p>
+
+                            <div class="price-tag">
+                                TZS {{ product.price|intcomma }}
+                                {% if product.old_price %}
+                                <span class="old-price">TZS {{ product.old_price|intcomma }}</span>
+                                {% endif %}
+                            </div>
+
+                            <div class="product-features-brief my-4">
+                                <h6 style="margin-bottom: 15px; font-weight: 700;">Key Features:</h6>
+                                <ul style="list-style: none; padding: 0;">
+                                    {% for feature in features|slice:":4" %}
+                                    <li style="margin-bottom: 10px; display: flex; align-items: center;">
+                                        <i class="ti-check" style="color: #2e7d32; background: #e8f5e9; border-radius: 50%; padding: 4px; font-size: 10px; margin-right: 12px; font-weight: 900;"></i>
+                                        <span>{{ feature.title }}: {{ feature.content }}</span>
+                                    </li>
+                                    {% empty %}
+                                    <li style="margin-bottom: 10px; display: flex; align-items: center;">
+                                        <i class="ti-check" style="color: #2e7d32; background: #e8f5e9; border-radius: 50%; padding: 4px; font-size: 10px; margin-right: 12px; font-weight: 900;"></i>
+                                        <span>Professional Engineering Grade</span>
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
                         </div>
-                        <div class="product-buy">
-                            <div class="quantity">
-                                <h6>Quantity :</h6>
-                                <div class="input-group">
-                                    <div class="button minus">
-                                        <button type="button" class="btn btn-primary btn-number" disabled="disabled" data-type="minus" data-field="quant[1]">
-                                            <i class="ti-minus"></i>
-                                        </button>
+
+                        <div class="product-buy mt-4">
+                            <form action="{% url 'add-to-cart' product.id %}" method="POST">
+                                {% csrf_token %}
+                                <div class="d-flex align-items-center mb-4">
+                                    <div class="quantity-picker mr-4">
+                                        <div class="input-group" style="width: 130px; border: 1px solid #ddd; border-radius: 6px; overflow: hidden;">
+                                            <input type="number" name="quantity" class="form-control text-center border-0" value="1" min="1" style="height: 45px; font-weight: 600;">
+                                        </div>
                                     </div>
-                                    <input type="text" name="quant[1]" class="input-number" data-min="1" data-max="1000" value="1">
-                                    <div class="button plus">
-                                        <button type="button" class="btn btn-primary btn-number" data-type="plus" data-field="quant[1]">
-                                            <i class="ti-plus"></i>
-                                        </button>
+                                    <div class="stock-info">
+                                        <span style="color: #28a745; font-size: 13px;"><i class="ti-check"></i> {{ product.stock|default:15 }} units available</span>
+                                    </div>
+                                </div>
+
+                                <div class="action-buttons d-flex gap-3 mb-4">
+                                    <button type="submit" class="btn btn-cart flex-grow-1">
+                                        <i class="ti-shopping-cart" style="margin-right: 8px;"></i> ADD TO CART
+                                    </button>
+                                    <a href="#" class="btn btn-wishlist">
+                                        <i class="ti-heart"></i>
+                                    </a>
+                                </div>
+                            </form>
+
+                            <div class="product-meta mt-4 p-3" style="background: #f8f9fa; border-radius: 8px;">
+                                <p class="mb-2"><strong>Category:</strong> <a href="#" style="color: #AF0000;">{{ product.category.title }}</a></p>
+                                <p class="mb-0"><strong>SKU:</strong> <span style="color: #666;">KE-{{ product.id|add:"2000" }}</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Info Section -->
+            <div class="row mt-5">
+                <div class="col-12">
+                    <div class="product-info-tabs">
+                        <ul class="nav nav-tabs" id="productTab" role="tablist">
+                            <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#details" role="tab">Product Overview</a></li>
+                            {% if product.tutorial_content %}
+                            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#how-to-use" role="tab">Engineering Blog</a></li>
+                            {% endif %}
+                            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#datasheet" role="tab">Specifications</a></li>
+                            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#reviews" role="tab">Reviews ({{ review_count }})</a></li>
+                        </ul>
+
+                        <div class="tab-content p-4 border border-top-0 bg-white" id="productTabContent">
+                            <!-- Details -->
+                            <div class="tab-pane fade show active" id="details" role="tabpanel">
+                                <div class="p-3">
+                                    <h4 class="mb-4">Description</h4>
+                                    <div class="content">
+                                        {{ product.description|linebreaks }}
                                     </div>
                                 </div>
                             </div>
-                            <div class="add-to-cart">
-                                <a href="{% url 'add-to-cart' product.id %}" class="btn">Add to cart</a>
-                                <a href="#" class="btn min"><i class="ti-heart"></i></a>
+
+                            <!-- Dynamic Tutorial Section -->
+                            {% if product.tutorial_content %}
+                            <div class="tab-pane fade" id="how-to-use" role="tabpanel">
+                                <div class="tutorial-section p-3">
+                                    <div class="text-center mb-5">
+                                        <span class="text-uppercase text-danger font-weight-bold" style="letter-spacing: 2px; font-size: 12px;">Technical Guide</span>
+                                        <h2 class="mt-2">{{ product.tutorial_title|default:"Getting Started Guide" }}</h2>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-lg-10 offset-lg-1">
+                                            <div class="blog-content">
+                                                {{ product.tutorial_content|safe|linebreaks }}
+                                            </div>
+
+                                            {% if product.code_snippet %}
+                                            <div class="code-block">
+                                                <div class="code-header d-flex justify-content-between">
+                                                    <span>Source Code Example</span>
+                                                    <span class="badge badge-secondary">C++ / Python</span>
+                                                </div>
+                                                <pre style="color: #abb2bf; margin: 0; padding-top: 15px;">{{ product.code_snippet }}</pre>
+                                            </div>
+                                            {% endif %}
+
+                                            {% if product.inspiration_text %}
+                                            <div class="inspiration-box mt-5 p-4" style="background: #fff8e1; border-radius: 8px;">
+                                                <h5><i class="ti-light-bulb"></i> Get Inspired</h5>
+                                                <p>{{ product.inspiration_text }}</p>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
-                            <p class="cat">Category :<a href="#">{{ product.category.title }}</a></p>
+                            {% endif %}
+
+                            <!-- Specs -->
+                            <div class="tab-pane fade" id="datasheet" role="tabpanel">
+                                <div class="p-3">
+                                    <h4 class="mb-4">Technical Specifications</h4>
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <table class="table table-striped">
+                                                <tbody>
+                                                    {% for feature in features %}
+                                                    <tr>
+                                                        <th style="width: 35%;">{{ feature.title }}</th>
+                                                        <td>{{ feature.content }}</td>
+                                                    </tr>
+                                                    {% empty %}
+                                                    <tr><td colspan="2">Check the manufacturer datasheet for full details.</td></tr>
+                                                    {% endfor %}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Reviews -->
+                            <div class="tab-pane fade" id="reviews" role="tabpanel">
+                                <div class="p-3">
+                                    {% for review in reviews %}
+                                    <div class="single-review mb-4 pb-3 border-bottom">
+                                        <div class="d-flex justify-content-between">
+                                            <h6 class="mb-1">{{ review.user.username }}</h6>
+                                            <div class="rating-stars text-warning">
+                                                <i class="fa fa-star"></i> {{ review.stars }} / 5
+                                            </div>
+                                        </div>
+                                        <p class="text-muted small">{{ review.created|date:"M d, Y" }}</p>
+                                        <p>{{ review.content }}</p>
+                                    </div>
+                                    {% empty %}
+                                    <p>No reviews yet. Be the first to share your experience!</p>
+                                    {% endfor %}
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
     </section>
+
+    <!-- Related Products -->
+    <div class="product-area section pt-5" style="background: #fdfdfd;">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <div class="section-title text-left mb-5">
+                        <span style="color: #AF0000; font-weight: 700; text-transform: uppercase;">You might also need</span>
+                        <h2 class="mt-2">Related Engineering Components</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                {% for rel_product in related_products %}
+                <div class="col-xl-3 col-lg-4 col-md-4 col-12">
+                    {% include 'core/includes/product_card.html' with product=rel_product %}
+                </div>
+                {% empty %}
+                <div class="col-12 text-center">
+                    <p>No related products found.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function changeImage(src, element) {
+            document.getElementById('main-product-img').src = src;
+            // Remove active class from all thumbnails
+            document.querySelectorAll('.thumb-item').forEach(thumb => {
+                thumb.classList.remove('active');
+            });
+            // Add active class to clicked thumbnail
+            element.classList.add('active');
+        }
+    </script>
+
 {% endblock body %}

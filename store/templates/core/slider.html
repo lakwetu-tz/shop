@@ -1,6 +1,7 @@
 	<!-- Slider Area -->
 	<section class="hero-slider">
 		<!-- Single Slider -->
+		{% for slide in slides %}
 		<div class="single-slider">
 			<div class="container">
 				<div class="row no-gutters">
@@ -9,10 +10,10 @@
 							<div class="row">
 								<div class="col-lg-7 col-12">
 									<div class="hero-text">
-										<h1><span>UP TO 50% OFF </span>Kamba Engineering</h1>
-										<p>Maboriosam in a nesciung eget magnae <br> dapibus disting tloctio in the find it pereri <br> odiy maboriosm.</p>
+										<h1>{% if slide.subtitle %}<span>{{ slide.subtitle }}</span>{% endif %}{{ slide.title }}</h1>
+										{% if slide.text %}<p>{{ slide.text }}</p>{% endif %}
 										<div class="button">
-											<a href="#" class="btn">Shop Now!</a>
+											<a href="{% url slide.link %}" class="btn">Shop Now!</a>
 										</div>
 									</div>
 								</div>
@@ -22,6 +23,29 @@
 				</div>
 			</div>
 		</div>
+		{% empty %}
+		<div class="single-slider">
+			<div class="container">
+				<div class="row no-gutters">
+					<div class="col-lg-9 offset-lg-3 col-12">
+						<div class="text-inner">
+							<div class="row">
+								<div class="col-lg-7 col-12">
+									<div class="hero-text">
+										<h1><span>UP TO 50% OFF </span>Kamba Engineering</h1>
+										<p>Quality electronics components for makers, students<br> and industry — available in Dar es Salaam.</p>
+										<div class="button">
+											<a href="{% url 'shop' %}" class="btn">Shop Now!</a>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		{% endfor %}
 		<!--/ End Single Slider -->
 	</section>
 	<!--/ End Slider Area -->

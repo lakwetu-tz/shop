@@ -1,0 +1,78 @@
+{% extends 'webadmin/base.html' %}
+{% load static %}
+{% block title %}Blog{% endblock %}
+{% block content %}
+<div class="wa-page-header d-flex flex-wrap align-items-end justify-content-between">
+    <div>
+        <div class="wa-breadcrumb">Content</div>
+        <h1 class="wa-page-title">Blog posts</h1>
+        <p class="wa-page-sub">Articles published to the storefront.</p>
+    </div>
+    <div class="wa-page-actions">
+        <a class="wa-btn wa-btn-primary" href="{% url 'wa_blog_create' %}"><i class="fa fa-plus"></i>New post</a>
+    </div>
+</div>
+
+<form method="get" class="wa-table-toolbar" role="search">
+    <div class="wa-search" style="max-width:300px;">
+        <i class="fa fa-search"></i>
+        <input class="wa-search-input" type="search" name="q" value="{{ q }}" placeholder="Search posts..." aria-label="Search posts">
+    </div>
+    <button class="wa-btn wa-btn-secondary" type="submit"><i class="fa fa-search"></i>Search</button>
+    {% if q %}<a class="wa-btn wa-btn-ghost" href="{% url 'wa_blog' %}"><i class="fa fa-times"></i>Clear</a>{% endif %}
+</form>
+
+<div class="wa-table-card mt-3">
+    <div class="wa-table-scroll">
+        <table class="wa-table">
+            <thead>
+                <tr>
+                    <th>Post</th>
+                    <th>Created</th>
+                    <th>Status</th>
+                    <th class="text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for post in posts %}
+                <tr>
+                    <td class="product-cell">
+                        {% if post.image %}<img class="thumb" src="{{ post.image.url }}" alt="">{% endif %}
+                        <div>
+                            <div class="cell-main">{{ post.title }}</div>
+                            <div class="cell-sub">/{{ post.slug|default:"—" }}</div>
+                        </div>
+                    </td>
+                    <td>{{ post.created|date:"M d, Y" }}</td>
+                    <td>
+                        {% if post.active %}<span class="wa-badge wa-badge-success"><span class="dot"></span>Published</span>
+                        {% else %}<span class="wa-badge wa-badge-neutral"><span class="dot"></span>Draft</span>{% endif %}
+                    </td>
+                    <td>
+                        <div class="wa-actions">
+                            <a class="wa-action-link" href="{% url 'wa_blog_edit' post.pk %}" title="Edit"><i class="fa fa-pen"></i></a>
+                            <a class="wa-action-link danger" href="{% url 'wa_blog_delete' post.pk %}" title="Delete"
+                               data-confirm data-confirm-title="Delete post?"
+                               data-confirm-text="&quot;{{ post.title|escapejs }}&quot; will be permanently removed."
+                               data-confirm-button="Delete post"><i class="fa fa-trash"></i></a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">
+                        <div class="wa-state">
+                            <div class="wa-state-icon"><i class="fa fa-blog"></i></div>
+                            <div class="wa-state-title">{% if q %}No posts match your search{% else %}No blog posts yet{% endif %}</div>
+                            <p class="wa-state-text">{% if q %}Try a different search term.{% else %}Write your first post.{% endif %}</p>
+                            {% if not q %}<a class="wa-btn wa-btn-primary" href="{% url 'wa_blog_create' %}">Write a post</a>{% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'webadmin/partials/pagination.html' with page_obj=posts %}
+</div>
+{% endblock %}

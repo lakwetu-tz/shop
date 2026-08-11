@@ -1,0 +1,84 @@
+{% extends 'webadmin/base.html' %}
+{% load static %}
+{% block title %}Reviews{% endblock %}
+{% block content %}
+<div class="wa-page-header">
+    <div>
+        <div class="wa-breadcrumb">Community</div>
+        <h1 class="wa-page-title">Product reviews</h1>
+        <p class="wa-page-sub">Star ratings and feedback left on products.</p>
+    </div>
+</div>
+
+<form method="get" class="wa-table-toolbar" role="search">
+    <div class="wa-search" style="max-width:300px;">
+        <i class="fa fa-search"></i>
+        <input class="wa-search-input" type="search" name="q" value="{{ q }}" placeholder="Search product, user, content..." aria-label="Search reviews">
+    </div>
+    <select name="status" class="wa-select" style="width:auto;" aria-label="Filter by status">
+        <option value="">All statuses</option>
+        <option value="active" {% if status == 'active' %}selected{% endif %}>Approved</option>
+        <option value="inactive" {% if status == 'inactive' %}selected{% endif %}>Hidden</option>
+    </select>
+    <button class="wa-btn wa-btn-secondary" type="submit"><i class="fa fa-filter"></i>Apply</button>
+    {% if q or status %}<a class="wa-btn wa-btn-ghost" href="{% url 'wa_reviews' %}"><i class="fa fa-times"></i>Clear filters</a>{% endif %}
+</form>
+
+<div class="wa-table-card mt-3">
+    <div class="wa-table-scroll">
+        <table class="wa-table">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Reviewer</th>
+                    <th>Rating</th>
+                    <th>Content</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th class="text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in reviews %}
+                <tr>
+                    <td><a class="text-reset" href="{% url 'wa_product_detail' r.product.pk %}">{{ r.product.name|truncatechars:35 }}</a></td>
+                    <td>{{ r.user.get_full_name|default:r.user.username }}</td>
+                    <td><span class="wa-stars" title="{{ r.stars }} of 5">{% for i in "12345" %}<i class="fa fa-star{% if forloop.counter <= r.stars %} wa-star-on{% else %} wa-star-off{% endif %}"></i>{% endfor %}</span></td>
+                    <td class="cell-sub">{{ r.content|truncatechars:80 }}</td>
+                    <td>{{ r.created|date:"M d, Y" }}</td>
+                    <td>
+                        {% if r.active %}<span class="wa-badge wa-badge-success"><span class="dot"></span>Approved</span>
+                        {% else %}<span class="wa-badge wa-badge-warning"><span class="dot"></span>Hidden</span>{% endif %}
+                    </td>
+                    <td>
+                        <div class="wa-actions">
+                            <form method="post" action="{% url 'wa_review_toggle' r.pk %}" class="d-inline">
+                                {% csrf_token %}
+                                <button class="wa-action-link" type="submit" title="{% if r.active %}Hide{% else %}Approve{% endif %}">
+                                    <i class="fa fa-{% if r.active %}eye-slash{% else %}eye{% endif %}"></i>
+                                </button>
+                            </form>
+                            <a class="wa-action-link danger" href="{% url 'wa_review_delete' r.pk %}" title="Delete"
+                               data-confirm data-confirm-title="Delete review?"
+                               data-confirm-text="This review will be permanently removed."
+                               data-confirm-button="Delete review"><i class="fa fa-trash"></i></a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7">
+                        <div class="wa-state">
+                            <div class="wa-state-icon"><i class="fa fa-star"></i></div>
+                            <div class="wa-state-title">{% if q or status %}No reviews match your filters{% else %}No reviews yet{% endif %}</div>
+                            <p class="wa-state-text">{% if q or status %}Try adjusting your filters.{% else %}Customer reviews will appear here.{% endif %}</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'webadmin/partials/pagination.html' with page_obj=reviews %}
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% if status == 'PENDING' %}
+<span class="wa-badge wa-badge-warning"><span class="dot"></span>Pending</span>
+{% elif status == 'PROCESSING' %}
+<span class="wa-badge wa-badge-info"><span class="dot"></span>Processing</span>
+{% elif status == 'SHIPPED' %}
+<span class="wa-badge wa-badge-info"><span class="dot"></span>Shipped</span>
+{% elif status == 'DELIVERED' %}
+<span class="wa-badge wa-badge-success"><span class="dot"></span>Delivered</span>
+{% elif status == 'CANCELLED' %}
+<span class="wa-badge wa-badge-danger"><span class="dot"></span>Cancelled</span>
+{% else %}
+<span class="wa-badge wa-badge-neutral"><span class="dot"></span>{{ status|default:"—" }}</span>
+{% endif %}

@@ -1,0 +1,25 @@
+{% load static %}
+<div class="wa-palette-backdrop" id="wa-palette" role="dialog" aria-modal="true" aria-label="Command palette">
+    <div class="wa-palette">
+        <div class="wa-palette-input-wrap">
+            <i data-lucide="search"></i>
+            <input class="wa-palette-input" id="wa-palette-input" type="text" placeholder="Type to search pages, products, orders, customers…" autocomplete="off">
+            <kbd style="font-family:var(--wa-font);font-size:11px;color:var(--wa-text-muted);border:1px solid var(--wa-border);border-radius:5px;padding:2px 7px;">ESC</kbd>
+        </div>
+        <div class="wa-palette-body" id="wa-palette-body">
+            <div class="wa-palette-group">Pages</div>
+            <a class="wa-palette-row" href="{% url 'webadmin' %}"><i data-lucide="layout-dashboard"></i>Dashboard<span class="sub">Go to</span></a>
+            <a class="wa-palette-row" href="{% url 'wa_products' %}"><i data-lucide="package"></i>Products<span class="sub">Go to</span></a>
+            <a class="wa-palette-row" href="{% url 'wa_orders' %}"><i data-lucide="shopping-cart"></i>Orders<span class="sub">Go to</span></a>
+            <a class="wa-palette-row" href="{% url 'wa_customers' %}"><i data-lucide="users"></i>Customers<span class="sub">Go to</span></a>
+            <a class="wa-palette-row" href="{% url 'wa_coupons' %}"><i data-lucide="ticket"></i>Coupons<span class="sub">Go to</span></a>
+            <a class="wa-palette-row" href="{% url 'wa_blog' %}"><i data-lucide="newspaper"></i>Blog posts<span class="sub">Go to</span></a>
+            <a class="wa-palette-row" href="{% url 'wa_slides' %}"><i data-lucide="image"></i>Hero slides<span class="sub">Go to</span></a>
+            <a class="wa-palette-row" href="{% url 'wa_settings' %}"><i data-lucide="settings"></i>Settings<span class="sub">Go to</span></a>
+        </div>
+        <div class="wa-palette-foot">
+            <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+            <span><kbd>↵</kbd> open</span>
+        </div>
+    </div>
+</div>

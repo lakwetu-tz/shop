@@ -1,0 +1,118 @@
+{% extends 'webadmin/base.html' %}
+{% load static %}
+{% load humanize %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<div class="wa-page-header d-flex flex-wrap align-items-end justify-content-between">
+    <div>
+        <div class="wa-breadcrumb">Catalog</div>
+        <h1 class="wa-page-title">Products</h1>
+        <p class="wa-page-sub">Manage your product catalog.</p>
+    </div>
+    <div class="wa-page-actions">
+        <a class="wa-btn wa-btn-primary" href="{% url 'wa_product_create' %}"><i class="fa fa-plus"></i>Add product</a>
+    </div>
+</div>
+
+<form method="get" class="wa-table-toolbar" role="search">
+    <div class="wa-search" style="max-width:300px;">
+        <i class="fa fa-search"></i>
+        <input class="wa-search-input" type="search" name="q" value="{{ q }}" placeholder="Search products..." aria-label="Search products">
+    </div>
+    <select name="category" class="wa-select" style="width:auto;" aria-label="Filter by category">
+        <option value="">All categories</option>
+        {% for c in categories %}
+        <option value="{{ c.id }}" {% if category == c.id|stringformat:"s" %}selected{% endif %}>{{ c.title }}</option>
+        {% endfor %}
+    </select>
+    <select name="stock" class="wa-select" style="width:auto;" aria-label="Filter by stock">
+        <option value="">All stock</option>
+        <option value="in" {% if stock == 'in' %}selected{% endif %}>In stock</option>
+        <option value="low" {% if stock == 'low' %}selected{% endif %}>Low stock (≤5)</option>
+        <option value="out" {% if stock == 'out' %}selected{% endif %}>Out of stock</option>
+    </select>
+    <select name="sort" class="wa-select" style="width:auto;" aria-label="Sort">
+        <option value="-id" {% if sort == '-id' %}selected{% endif %}>Newest</option>
+        <option value="name" {% if sort == 'name' %}selected{% endif %}>Name A–Z</option>
+        <option value="-name" {% if sort == '-name' %}selected{% endif %}>Name Z–A</option>
+        <option value="price" {% if sort == 'price' %}selected{% endif %}>Price low–high</option>
+        <option value="-price" {% if sort == '-price' %}selected{% endif %}>Price high–low</option>
+        <option value="-stock" {% if sort == '-stock' %}selected{% endif %}>Stock high–low</option>
+    </select>
+    <button class="wa-btn wa-btn-secondary" type="submit"><i class="fa fa-filter"></i>Apply</button>
+    {% if active_filters %}
+    <a class="wa-btn wa-btn-ghost" href="{% url 'wa_products' %}"><i class="fa fa-times"></i>Clear filters</a>
+    {% endif %}
+</form>
+
+<div class="wa-table-card mt-3">
+    <div class="wa-table-scroll">
+        <table class="wa-table">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th class="num">Price</th>
+                    <th class="num">Stock</th>
+                    <th>Status</th>
+                    <th class="text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in products %}
+                <tr>
+                    <td class="product-cell">
+                        {% if p.image %}<img class="thumb" src="{{ p.image.url }}" alt="">{% else %}
+                        <span class="thumb bg-light d-inline-flex align-items-center justify-content-center"><i class="fa fa-image text-muted"></i></span>{% endif %}
+                        <div>
+                            <div class="cell-main"><a href="{% url 'wa_product_detail' p.pk %}" class="text-reset">{{ p.name|truncatechars:50 }}</a></div>
+                            <div class="cell-sub">ID {{ p.id }}</div>
+                        </div>
+                    </td>
+                    <td>{{ p.category.title|default:"—" }}</td>
+                    <td class="num">{% if p.price %}{{ p.price|intcomma }}{% else %}—{% endif %}</td>
+                    <td class="num">
+                        {% if p.stock <= 0 %}<span class="text-danger">{{ p.stock }}</span>
+                        {% elif p.stock <= 5 %}<span class="text-warning">{{ p.stock }}</span>
+                        {% else %}{{ p.stock }}{% endif %}
+                    </td>
+                    <td>
+                        {% if p.stock <= 0 %}<span class="wa-badge wa-badge-danger"><span class="dot"></span>Out of stock</span>
+                        {% elif p.stock <= 5 %}<span class="wa-badge wa-badge-warning"><span class="dot"></span>Low stock</span>
+                        {% else %}<span class="wa-badge wa-badge-success"><span class="dot"></span>In stock</span>{% endif %}
+                    </td>
+                    <td>
+                        <div class="wa-actions">
+                            <a class="wa-action-link" href="{% url 'wa_product_detail' p.pk %}" title="View"><i class="fa fa-eye"></i></a>
+                            <a class="wa-action-link" href="{% url 'wa_product_edit' p.pk %}" title="Edit"><i class="fa fa-pen"></i></a>
+                            <a class="wa-action-link danger" href="{% url 'wa_product_delete' p.pk %}" title="Delete"
+                               data-confirm data-confirm-title="Delete product?"
+                               data-confirm-text="This will permanently remove &quot;{{ p.name|escapejs }}&quot; unless it is linked to historical orders."
+                               data-confirm-button="Delete product"><i class="fa fa-trash"></i></a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6">
+                        <div class="wa-state">
+                            <div class="wa-state-icon"><i class="fa fa-box-open"></i></div>
+                            <div class="wa-state-title">
+                                {% if q or category or stock %}No products match your filters{% else %}No products yet{% endif %}
+                            </div>
+                            <p class="wa-state-text">
+                                {% if q or category or stock %}Try adjusting your search or filters.{% else %}Your catalog is empty. Add your first product.{% endif %}
+                            </p>
+                            {% if not q and not category and not stock %}
+                            <a class="wa-btn wa-btn-primary" href="{% url 'wa_product_create' %}">Add your first product</a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'webadmin/partials/pagination.html' with page_obj=products %}
+</div>
+{% endblock %}

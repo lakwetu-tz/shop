@@ -1,0 +1,227 @@
+{% extends 'webadmin/base.html' %}
+{% load static %}
+{% load humanize %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="wa-page-header d-flex flex-wrap align-items-end justify-content-between">
+    <div>
+        <div class="wa-breadcrumb">Overview</div>
+        <h1 class="wa-page-title">Good morning, {{ request.user.get_full_name|default:request.user.username }}</h1>
+        <p class="wa-page-sub">Here's what's happening with your store.</p>
+    </div>
+    <div class="wa-page-actions">
+        <select id="wa-chart-days" class="wa-select" style="width:auto;" aria-label="Chart range">
+            <option value="7">Last 7 days</option>
+            <option value="30" selected>Last 30 days</option>
+            <option value="90">Last 90 days</option>
+        </select>
+    </div>
+</div>
+
+<div class="wa-metric-row">
+    <div class="wa-metric">
+        <div class="wa-metric-icon success"><i class="fa fa-sack-dollar"></i></div>
+        <div class="wa-metric-label">Revenue</div>
+        <div class="wa-metric-value">TZS {{ revenue|floatformat:0|intcomma }}</div>
+        <div class="wa-metric-note">Sum of non-cancelled placed orders</div>
+    </div>
+    <div class="wa-metric">
+        <div class="wa-metric-icon info"><i class="fa fa-cart-shopping"></i></div>
+        <div class="wa-metric-label">Orders</div>
+        <div class="wa-metric-value">{{ orders_count }}</div>
+        <div class="wa-metric-note"><a href="{% url 'wa_orders' %}">View all orders</a></div>
+    </div>
+    <div class="wa-metric">
+        <div class="wa-metric-icon warning"><i class="fa fa-hourglass-half"></i></div>
+        <div class="wa-metric-label">Pending orders</div>
+        <div class="wa-metric-value">{{ pending_count }}</div>
+        <div class="wa-metric-note"><a href="{% url 'wa_orders' %}?status=PENDING">Needs attention</a></div>
+    </div>
+    <div class="wa-metric">
+        <div class="wa-metric-icon primary"><i class="fa fa-users"></i></div>
+        <div class="wa-metric-label">Customers</div>
+        <div class="wa-metric-value">{{ customers_count }}</div>
+        <div class="wa-metric-note"><a href="{% url 'wa_customers' %}">View customers</a></div>
+    </div>
+    <div class="wa-metric">
+        <div class="wa-metric-icon {% if low_stock_count or out_of_stock_count %}danger{% else %}neutral{% endif %}">
+            <i class="fa fa-box"></i></div>
+        <div class="wa-metric-label">Products</div>
+        <div class="wa-metric-value">{{ products_count }}</div>
+        <div class="wa-metric-note">
+            {% if low_stock_count or out_of_stock_count %}
+            {{ low_stock_count }} low · {{ out_of_stock_count }} out of stock
+            {% else %}All in stock{% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="wa-card mt-4">
+    <div class="wa-card-header">
+        <h2 class="wa-card-title">Business performance</h2>
+    </div>
+    <div class="wa-card-body">
+        <div id="wa-chart-empty" class="wa-state" style="display:none;">
+            <div class="wa-state-icon"><i class="fa fa-chart-line"></i></div>
+            <div class="wa-state-title">No sales in this period</div>
+            <p class="wa-state-text">Orders placed in the selected range will appear here as they come in.</p>
+        </div>
+        <div id="wa-chart-wrap">
+            <canvas id="wa-revenue-chart" height="90"></canvas>
+        </div>
+        <div class="d-flex gap-3 mt-3 small text-muted">
+            <span><span class="mr-1 text-success">■</span> Orders (count)</span>
+            <span><span class="mr-1 text-info">■</span> Revenue (TZS)</span>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-lg-6">
+        <div class="wa-card h-100">
+            <div class="wa-card-header"><h2 class="wa-card-title">Operational attention</h2></div>
+            <div class="wa-card-body p-0">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex align-items-center">
+                        <span class="wa-badge wa-badge-warning mr-3"><span class="dot"></span>{{ pending_count }}</span>
+                        Pending orders
+                        <a class="ml-auto small" href="{% url 'wa_orders' %}?status=PENDING">Review</a>
+                    </li>
+                    <li class="list-group-item d-flex align-items-center">
+                        <span class="wa-badge wa-badge-warning mr-3"><span class="dot"></span>{{ low_stock_count }}</span>
+                        Low-stock products (≤5)
+                        <a class="ml-auto small" href="{% url 'wa_products' %}?stock=low">Review</a>
+                    </li>
+                    <li class="list-group-item d-flex align-items-center">
+                        <span class="wa-badge wa-badge-danger mr-3"><span class="dot"></span>{{ out_of_stock_count }}</span>
+                        Out of stock
+                        <a class="ml-auto small" href="{% url 'wa_products' %}?stock=out">Review</a>
+                    </li>
+                    <li class="list-group-item d-flex align-items-center">
+                        <span class="wa-badge wa-badge-info mr-3"><span class="dot"></span>{{ pending_reviews_count }}</span>
+                        Reviews awaiting moderation
+                        <a class="ml-auto small" href="{% url 'wa_reviews' %}?status=inactive">Review</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6 mt-4 mt-lg-0">
+        <div class="wa-card h-100">
+            <div class="wa-card-header"><h2 class="wa-card-title">Top products</h2></div>
+            <div class="wa-card-body p-0">
+                {% if top_products %}
+                <div class="wa-table-scroll">
+                    <table class="wa-table">
+                        <thead>
+                            <tr><th>Product</th><th class="num">Units</th><th class="num">Stock</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for p in top_products %}
+                            <tr>
+                                <td class="product-cell">
+                                    {% if p.image %}<img class="thumb" src="{{ p.image.url }}" alt="">{% endif %}
+                                    <div>
+                                        <div class="cell-main">{{ p.name|truncatechars:40 }}</div>
+                                        <div class="cell-sub">TZS {{ p.price|intcomma }}</div>
+                                    </div>
+                                </td>
+                                <td class="num">{{ p.sold }}</td>
+                                <td class="num">{{ p.stock }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="wa-state">
+                    <div class="wa-state-icon"><i class="fa fa-box-open"></i></div>
+                    <div class="wa-state-title">No sales yet</div>
+                    <p class="wa-state-text">Completed orders will populate top products.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="wa-card mt-4">
+    <div class="wa-card-header">
+        <h2 class="wa-card-title">Recent orders</h2>
+        <a class="wa-btn wa-btn-sm wa-btn-secondary" href="{% url 'wa_orders' %}">View all</a>
+    </div>
+    <div class="wa-card-body p-0">
+        {% if recent_orders %}
+        <div class="wa-table-scroll">
+            <table class="wa-table">
+                <thead>
+                    <tr><th>Order</th><th>Customer</th><th>Date</th><th class="num">Amount</th><th>Payment</th><th>Status</th><th class="text-right">Action</th></tr>
+                </thead>
+                <tbody>
+                    {% for o in recent_orders %}
+                    <tr>
+                        <td class="cell-main">{{ o.order_id|default:"#" }}{{ o.pk }}</td>
+                        <td>{{ o.user.get_full_name|default:o.user.username }}</td>
+                        <td>{{ o.created|date:"M d, Y" }}</td>
+                        <td class="num">TZS {{ o.total|floatformat:0|intcomma }}</td>
+                        <td>{{ o.get_payment_method_display|default:"—" }}</td>
+                        <td>{% include 'webadmin/partials/status_badge.html' with status=o.status %}</td>
+                        <td class="text-right"><a class="wa-action-link" href="{% url 'wa_order_detail' o.pk %}">View</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="wa-state">
+            <div class="wa-state-icon"><i class="fa fa-cart-shopping"></i></div>
+            <div class="wa-state-title">No orders yet</div>
+            <p class="wa-state-text">When customers place orders through checkout, they'll appear here.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/apexcharts.min.js' %}"></script>
+<script>
+(function () {
+    var days = document.getElementById("wa-chart-days");
+    var canvas = document.getElementById("wa-revenue-chart");
+    var empty = document.getElementById("wa-chart-empty");
+    var wrap = document.getElementById("wa-chart-wrap");
+    var chart = null;
+
+    function load() {
+        fetch("{% url 'wa_chart_data' %}?days=" + days.value)
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                var hasData = data.orders.some(function (v) { return v > 0; });
+                empty.style.display = hasData ? "none" : "block";
+                wrap.style.display = hasData ? "block" : "none";
+                if (chart) chart.destroy();
+                if (!hasData) return;
+                chart = new ApexCharts(canvas, {
+                    chart: { type: "line", toolbar: { show: false }, fontFamily: "inherit" },
+                    series: [
+                        { name: "Orders", data: data.orders },
+                        { name: "Revenue (TZS)", data: data.revenue }
+                    ],
+                    xaxis: { categories: data.labels, labels: { show: false } },
+                    stroke: { width: 2 },
+                    colors: ["#2e7d32", "#1e6fa8"],
+                    legend: { show: false }
+                });
+                chart.render();
+            });
+    }
+
+    if (days && canvas) {
+        days.addEventListener("change", load);
+        load();
+    }
+})();
+</script>
+{% endblock %}

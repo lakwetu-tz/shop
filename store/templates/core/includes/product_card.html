@@ -1,0 +1,39 @@
+{% load static %}
+{% load humanize %}
+<div class="single-product">
+    <div class="product-img">
+        <a href="{% url 'product_detail' product.slug %}">
+            {% if product.image %}
+            <img class="default-img" src="{{ product.image.url }}" alt="{{ product.name }}">
+            <img class="hover-img" src="{{ product.image.url }}" alt="{{ product.name }}">
+            {% else %}
+            <img class="default-img" src="https://dummyimage.com/550x750" alt="{{ product.name }}">
+            <img class="hover-img" src="https://dummyimage.com/550x750" alt="{{ product.name }}">
+            {% endif %}
+        </a>
+        {% if product.discount %}
+        <span class="sale-tag">-{{ product.discount }}%</span>
+        {% endif %}
+        <div class="button-head">
+            <div class="product-action">
+                <a class="quick-view-btn" data-product="{{ product.id }}" title="Quick View" href="#"><i class="ti-eye"></i><span>Quick Shop</span></a>
+                <a title="Wishlist" href="#"><i class="ti-heart"></i><span>Add to Wishlist</span></a>
+            </div>
+            <div class="product-action-2">
+                <form action="{% url 'add-to-cart' product.id %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="add-cart-btn" title="Add to cart">Add to cart</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="product-content">
+        <h3><a href="{% url 'product_detail' product.slug %}">{{ product.name }}</a></h3>
+        <div class="product-price">
+            <span>TZS {{ product.price|intcomma }}</span>
+            {% if product.old_price %}
+            <span class="old-price">TZS {{ product.old_price|intcomma }}</span>
+            {% endif %}
+        </div>
+    </div>
+</div>

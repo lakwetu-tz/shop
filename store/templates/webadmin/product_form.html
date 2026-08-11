@@ -1,0 +1,122 @@
+{% extends 'webadmin/base.html' %}
+{% load static %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="wa-page-header d-flex flex-wrap align-items-end justify-content-between">
+    <div>
+        <div class="wa-breadcrumb"><a href="{% url 'wa_products' %}">Products</a></div>
+        <h1 class="wa-page-title">{{ title }}</h1>
+    </div>
+    <div class="wa-page-actions">
+        {% if is_edit %}
+        <a class="wa-btn wa-btn-secondary" href="{% url 'wa_product_detail' product.pk %}"><i class="fa fa-eye"></i>View</a>
+        {% endif %}
+        <a class="wa-btn wa-btn-secondary" href="{% url 'wa_products' %}"><i class="fa fa-arrow-left"></i>Back</a>
+    </div>
+</div>
+
+<form method="post" enctype="multipart/form-data" class="wa-form">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+    <div class="wa-alert wa-alert-danger"><i class="fa fa-circle-exclamation"></i>
+        <div>{% for e in form.non_field_errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+    </div>
+    {% endif %}
+
+    <div class="wa-form-section">
+        <div class="wa-form-section-title">General information</div>
+        <div class="wa-form-section-body">
+            <div class="wa-form-grid">
+                {% include 'webadmin/partials/form_field.html' with field=form.name %}
+                {% include 'webadmin/partials/form_field.html' with field=form.slug %}
+            </div>
+            {% include 'webadmin/partials/form_field.html' with field=form.category %}
+            {% include 'webadmin/partials/form_field.html' with field=form.description %}
+        </div>
+    </div>
+
+    <div class="wa-form-section">
+        <div class="wa-form-section-title">Media</div>
+        <div class="wa-form-section-body">
+            {% include 'webadmin/partials/form_field.html' with field=form.image %}
+            <div class="wa-file-preview" id="wa-image-preview-wrap">
+                {% if is_edit and product.image %}
+                <img id="wa-image-preview" src="{{ product.image.url }}" alt="Primary image">
+                {% else %}
+                <img id="wa-image-preview" alt="Preview" style="display:none;">
+                {% endif %}
+            </div>
+            <hr>
+            <h3 class="wa-form-label">Gallery images</h3>
+            {{ image_formset.management_form }}
+            {% for fs in image_formset %}
+            <div class="row mb-2 align-items-center">
+                <div class="col-8">
+                    {{ fs.id }}
+                    {% include 'webadmin/partials/form_field.html' with field=fs.image %}
+                </div>
+                <div class="col-4">
+                    {% if fs.instance.pk %}
+                    <div class="wa-file-preview">
+                        <img src="{{ fs.instance.image.url }}" alt="">
+                    </div>
+                    {% endif %}
+                    {% if fs.DELETE %}<div class="d-flex align-items-center">{{ fs.DELETE }} <label class="wa-form-help mb-0 ml-2" for="{{ fs.DELETE.id_for_label }}">Remove this image</label></div>{% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="wa-form-section">
+        <div class="wa-form-section-title">Pricing</div>
+        <div class="wa-form-section-body">
+            <div class="wa-form-grid">
+                {% include 'webadmin/partials/form_field.html' with field=form.price %}
+                {% include 'webadmin/partials/form_field.html' with field=form.old_price %}
+                {% include 'webadmin/partials/form_field.html' with field=form.discount %}
+            </div>
+        </div>
+    </div>
+
+    <div class="wa-form-section">
+        <div class="wa-form-section-title">Inventory</div>
+        <div class="wa-form-section-body">
+            <div class="wa-form-grid">
+                {% include 'webadmin/partials/form_field.html' with field=form.stock %}
+            </div>
+        </div>
+    </div>
+
+    <div class="wa-form-section">
+        <div class="wa-form-section-title">Features</div>
+        <div class="wa-form-section-body">
+            {{ feature_formset.management_form }}
+            {% for fs in feature_formset %}
+            <div class="row mb-2">
+                <div class="col-md-5">{{ fs.id }}{% include 'webadmin/partials/form_field.html' with field=fs.title %}</div>
+                <div class="col-md-5">{% include 'webadmin/partials/form_field.html' with field=fs.content %}</div>
+                <div class="col-md-2 d-flex align-items-end pb-3">
+                    {% if fs.DELETE %}<div class="d-flex align-items-center">{{ fs.DELETE }} <label class="wa-form-help mb-0 ml-2" for="{{ fs.DELETE.id_for_label }}">Remove</label></div>{% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="wa-form-section">
+        <div class="wa-form-section-title">Advanced — tutorial / engineering content</div>
+        <div class="wa-form-section-body">
+            {% include 'webadmin/partials/form_field.html' with field=form.tutorial_title %}
+            {% include 'webadmin/partials/form_field.html' with field=form.tutorial_content %}
+            {% include 'webadmin/partials/form_field.html' with field=form.code_snippet %}
+            {% include 'webadmin/partials/form_field.html' with field=form.inspiration_text %}
+        </div>
+    </div>
+
+    <div class="wa-form-actions">
+        <button type="submit" class="wa-btn wa-btn-primary" data-loading="Saving…"><i class="fa fa-floppy-disk"></i>Save product</button>
+        <a class="wa-btn wa-btn-secondary" href="{% url 'wa_products' %}">Cancel</a>
+    </div>
+</form>
+{% endblock %}

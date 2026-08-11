@@ -1,0 +1,68 @@
+{% extends 'webadmin/base.html' %}
+{% load static %}
+{% block title %}Slides{% endblock %}
+{% block content %}
+<div class="wa-page-header d-flex flex-wrap align-items-end justify-content-between">
+    <div>
+        <div class="wa-breadcrumb">Homepage</div>
+        <h1 class="wa-page-title">Hero slides</h1>
+        <p class="wa-page-sub">Slides shown in the homepage banner. Order by priority.</p>
+    </div>
+    <div class="wa-page-actions">
+        <a class="wa-btn wa-btn-primary" href="{% url 'wa_slide_create' %}"><i class="fa fa-plus"></i>Add slide</a>
+    </div>
+</div>
+
+<div class="wa-table-card">
+    <div class="wa-table-scroll">
+        <table class="wa-table">
+            <thead>
+                <tr>
+                    <th>Slide</th>
+                    <th class="num">Order</th>
+                    <th>Status</th>
+                    <th class="text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for slide in slides %}
+                <tr>
+                    <td class="product-cell">
+                        {% if slide.image %}<img class="thumb" src="{{ slide.image.url }}" alt="">{% endif %}
+                        <div>
+                            <div class="cell-main">{{ slide.title|default:"Untitled" }}</div>
+                            <div class="cell-sub">{{ slide.subtitle|default:"—" }}</div>
+                        </div>
+                    </td>
+                    <td class="num">{{ slide.order }}</td>
+                    <td>
+                        {% if slide.active %}<span class="wa-badge wa-badge-success"><span class="dot"></span>Active</span>
+                        {% else %}<span class="wa-badge wa-badge-neutral"><span class="dot"></span>Hidden</span>{% endif %}
+                    </td>
+                    <td>
+                        <div class="wa-actions">
+                            <a class="wa-action-link" href="{% url 'wa_slide_edit' slide.pk %}" title="Edit"><i class="fa fa-pen"></i></a>
+                            <a class="wa-action-link danger" href="{% url 'wa_slide_delete' slide.pk %}" title="Delete"
+                               data-confirm data-confirm-title="Delete slide?"
+                               data-confirm-text="This slide will be removed from the homepage."
+                               data-confirm-button="Delete slide"><i class="fa fa-trash"></i></a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">
+                        <div class="wa-state">
+                            <div class="wa-state-icon"><i class="fa fa-images"></i></div>
+                            <div class="wa-state-title">No slides yet</div>
+                            <p class="wa-state-text">Add a slide to feature a product or promotion in the homepage banner.</p>
+                            <a class="wa-btn wa-btn-primary" href="{% url 'wa_slide_create' %}">Add your first slide</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

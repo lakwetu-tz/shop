@@ -1,0 +1,80 @@
+{% extends 'webadmin/base.html' %}
+{% load static %}
+{% load humanize %}
+{% block title %}Coupons{% endblock %}
+{% block content %}
+<div class="wa-page-header d-flex flex-wrap align-items-end justify-content-between">
+    <div>
+        <div class="wa-breadcrumb">Sales</div>
+        <h1 class="wa-page-title">Coupons</h1>
+        <p class="wa-page-sub">Discount codes applied at checkout.</p>
+    </div>
+    <div class="wa-page-actions">
+        <a class="wa-btn wa-btn-primary" href="{% url 'wa_coupon_create' %}"><i class="fa fa-plus"></i>Add coupon</a>
+    </div>
+</div>
+
+<form method="get" class="wa-table-toolbar" role="search">
+    <div class="wa-search" style="max-width:300px;">
+        <i class="fa fa-search"></i>
+        <input class="wa-search-input" type="search" name="q" value="{{ q }}" placeholder="Search coupon code..." aria-label="Search coupons">
+    </div>
+    <button class="wa-btn wa-btn-secondary" type="submit"><i class="fa fa-search"></i>Search</button>
+    {% if q %}<a class="wa-btn wa-btn-ghost" href="{% url 'wa_coupons' %}"><i class="fa fa-times"></i>Clear</a>{% endif %}
+</form>
+
+<div class="wa-table-card mt-3">
+    <div class="wa-table-scroll">
+        <table class="wa-table">
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th class="num">Discount (TZS)</th>
+                    <th>Valid period</th>
+                    <th>Status</th>
+                    <th class="text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for coupon in coupons %}
+                <tr>
+                    <td class="cell-main">{{ coupon.code }}</td>
+                    <td class="num">{{ coupon.amount|floatformat:0|intcomma }}</td>
+                    <td>
+                        {{ coupon.valid_from|date:"M d, Y" }} – {{ coupon.valid_to|date:"M d, Y" }}
+                        {% if coupon.valid_to < now %}<span class="text-muted">(expired)</span>{% endif %}
+                    </td>
+                    <td>
+                        {% if not coupon.active %}<span class="wa-badge wa-badge-danger"><span class="dot"></span>Disabled</span>
+                        {% elif coupon.valid_to < now %}<span class="wa-badge wa-badge-neutral"><span class="dot"></span>Expired</span>
+                        {% elif coupon.valid_from > now %}<span class="wa-badge wa-badge-warning"><span class="dot"></span>Scheduled</span>
+                        {% else %}<span class="wa-badge wa-badge-success"><span class="dot"></span>Active</span>{% endif %}
+                    </td>
+                    <td>
+                        <div class="wa-actions">
+                            <a class="wa-action-link" href="{% url 'wa_coupon_edit' coupon.pk %}" title="Edit"><i class="fa fa-pen"></i></a>
+                            <a class="wa-action-link danger" href="{% url 'wa_coupon_delete' coupon.pk %}" title="Delete"
+                               data-confirm data-confirm-title="Delete coupon?"
+                               data-confirm-text="The code &quot;{{ coupon.code }}&quot; will no longer work at checkout."
+                               data-confirm-button="Delete coupon"><i class="fa fa-trash"></i></a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5">
+                        <div class="wa-state">
+                            <div class="wa-state-icon"><i class="fa fa-ticket"></i></div>
+                            <div class="wa-state-title">{% if q %}No coupons match your search{% else %}No coupons yet{% endif %}</div>
+                            <p class="wa-state-text">{% if q %}Try a different search term.{% else %}Create discount codes for your customers.{% endif %}</p>
+                            {% if not q %}<a class="wa-btn wa-btn-primary" href="{% url 'wa_coupon_create' %}">Add your first coupon</a>{% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'webadmin/partials/pagination.html' with page_obj=coupons %}
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'webadmin/base.html' %}
+{% load static %}
+{% block title %}Offers{% endblock %}
+{% block content %}
+<div class="wa-page-header d-flex flex-wrap align-items-end justify-content-between">
+    <div>
+        <div class="wa-breadcrumb">Homepage</div>
+        <h1 class="wa-page-title">Offers</h1>
+        <p class="wa-page-sub">Promotional banners shown on the homepage.</p>
+    </div>
+    <div class="wa-page-actions">
+        <a class="wa-btn wa-btn-primary" href="{% url 'wa_offer_create' %}"><i class="fa fa-plus"></i>Add offer</a>
+    </div>
+</div>
+
+<div class="wa-table-card">
+    <div class="wa-table-scroll">
+        <table class="wa-table">
+            <thead>
+                <tr>
+                    <th>Offer</th>
+                    <th>Badge</th>
+                    <th>Status</th>
+                    <th class="text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for offer in offers %}
+                <tr>
+                    <td class="cell-main">{{ offer.title }}</td>
+                    <td><span class="wa-badge wa-badge-primary">{{ offer.off }}</span></td>
+                    <td>
+                        {% if offer.active %}<span class="wa-badge wa-badge-success"><span class="dot"></span>Active</span>
+                        {% else %}<span class="wa-badge wa-badge-neutral"><span class="dot"></span>Hidden</span>{% endif %}
+                    </td>
+                    <td>
+                        <div class="wa-actions">
+                            <a class="wa-action-link" href="{% url 'wa_offer_edit' offer.pk %}" title="Edit"><i class="fa fa-pen"></i></a>
+                            <a class="wa-action-link danger" href="{% url 'wa_offer_delete' offer.pk %}" title="Delete"
+                               data-confirm data-confirm-title="Delete offer?"
+                               data-confirm-text="&quot;{{ offer.title|escapejs }}&quot; will be removed from the homepage."
+                               data-confirm-button="Delete offer"><i class="fa fa-trash"></i></a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">
+                        <div class="wa-state">
+                            <div class="wa-state-icon"><i class="fa fa-percent"></i></div>
+                            <div class="wa-state-title">No offers yet</div>
+                            <p class="wa-state-text">Create a promotional offer for the homepage.</p>
+                            <a class="wa-btn wa-btn-primary" href="{% url 'wa_offer_create' %}">Add your first offer</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

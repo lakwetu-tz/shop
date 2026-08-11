@@ -1,0 +1,111 @@
+{% extends 'webadmin/base.html' %}
+{% load static %}
+{% load humanize %}
+{% block title %}Order {{ ref }}{% endblock %}
+{% block content %}
+<div class="wa-page-header d-flex flex-wrap align-items-end justify-content-between">
+    <div>
+        <div class="wa-breadcrumb"><a href="{% url 'wa_orders' %}">Orders</a></div>
+        <h1 class="wa-page-title">{{ ref }}</h1>
+        <p class="wa-page-sub">Placed {{ order.created|date:"M d, Y · H:i" }}</p>
+    </div>
+    <div class="wa-page-actions">
+        <a class="wa-btn wa-btn-secondary" href="{% url 'wa_orders' %}"><i class="fa fa-arrow-left"></i>Back</a>
+    </div>
+</div>
+
+<div class="wa-entity-header">
+    {% include 'webadmin/partials/status_badge.html' with status=order.status %}
+    <div>
+        <div class="wa-entity-name">{{ ref }}</div>
+        <div class="wa-entity-meta">TZS {{ order.total|floatformat:0|intcomma }}</div>
+    </div>
+    <div class="wa-entity-actions">
+        {% if transitions %}
+        <form method="post" action="{% url 'wa_order_status' order.pk %}" class="d-flex align-items-center gap-2">
+            {% csrf_token %}
+            <select name="status" class="wa-select" style="width:auto;" aria-label="Move order to">
+                {% for value, label in transitions %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+            </select>
+            <button type="submit" class="wa-btn wa-btn-primary">Move</button>
+        </form>
+        {% else %}
+        <span class="text-muted small">Final status</span>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="wa-card">
+            <div class="wa-card-header"><h2 class="wa-card-title">Items</h2></div>
+            <div class="wa-card-body p-0">
+                <div class="wa-table-scroll">
+                    <table class="wa-table">
+                        <thead>
+                            <tr><th>Product</th><th class="num">Price</th><th class="num">Qty</th><th class="num">Subtotal</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for cart in items %}
+                            <tr>
+                                <td class="product-cell">
+                                    {% if cart.item.image %}<img class="thumb" src="{{ cart.item.image.url }}" alt="">{% endif %}
+                                    <div>
+                                        <div class="cell-main"><a class="text-reset" href="{% url 'wa_product_detail' cart.item.pk %}">{{ cart.item.name }}</a></div>
+                                        <div class="cell-sub">SKU {{ cart.item.id }}</div>
+                                    </div>
+                                </td>
+                                <td class="num">TZS {{ cart.item.price|intcomma }}</td>
+                                <td class="num">{{ cart.quantity }}</td>
+                                <td class="num">TZS {{ cart.get_total|floatformat:0|intcomma }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-muted p-3">No purchased items recorded.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="wa-card mt-4">
+            <div class="wa-card-header"><h2 class="wa-card-title">Totals</h2></div>
+            <div class="wa-card-body">
+                <div class="wa-detail-grid">
+                    <div class="wa-detail-item"><div class="k">Subtotal</div><div class="v">TZS {{ subtotal|floatformat:0|intcomma }}</div></div>
+                    <div class="wa-detail-item"><div class="k">Coupon discount</div><div class="v">{% if order.coupon %}-TZS {{ order.coupon.amount|floatformat:0|intcomma }} ({{ order.coupon.code }}){% else %}—{% endif %}</div></div>
+                    <div class="wa-detail-item"><div class="k">Total</div><div class="v wa-detail-total">TZS {{ order.total|floatformat:0|intcomma }}</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 mt-4 mt-lg-0">
+        <div class="wa-card">
+            <div class="wa-card-header"><h2 class="wa-card-title">Customer</h2></div>
+            <div class="wa-card-body">
+                <div class="wa-detail-grid">
+                    <div class="wa-detail-item"><div class="k">Name</div><div class="v">{{ order.full_name|default:"—" }}</div></div>
+                    <div class="wa-detail-item"><div class="k">Phone</div><div class="v">{{ order.phone|default:"—" }}</div></div>
+                    <div class="wa-detail-item"><div class="k">Email</div><div class="v">{{ order.emailAddress|default:"—" }}</div></div>
+                    <div class="wa-detail-item"><div class="k">Address</div><div class="v">{{ order.address|default:"—" }}</div></div>
+                    <div class="wa-detail-item"><div class="k">City</div><div class="v">{{ order.city|default:"—" }}</div></div>
+                    <div class="wa-detail-item"><div class="k">Country</div><div class="v">{{ order.country|default:"—" }}</div></div>
+                    <div class="wa-detail-item"><div class="k">Account</div><div class="v">{{ order.user.get_full_name|default:order.user.username }} ({{ order.user.email }})</div></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="wa-card mt-4">
+            <div class="wa-card-header"><h2 class="wa-card-title">Payment</h2></div>
+            <div class="wa-card-body">
+                <div class="wa-detail-grid">
+                    <div class="wa-detail-item"><div class="k">Method</div><div class="v">{{ order.get_payment_method_display|default:"—" }}</div></div>
+                    <div class="wa-detail-item"><div class="k">Payment ID</div><div class="v">{{ order.payment_id|default:"—" }}</div></div>
+                    <div class="wa-detail-item"><div class="k">Order ID</div><div class="v">{{ order.order_id|default:"—" }}</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

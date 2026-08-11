@@ -1,0 +1,64 @@
+{% extends 'webadmin/base.html' %}
+{% load static %}
+{% load humanize %}
+{% block title %}{{ customer.get_full_name|default:customer.username }}{% endblock %}
+{% block content %}
+<div class="wa-page-header d-flex flex-wrap align-items-end justify-content-between">
+    <div>
+        <div class="wa-breadcrumb"><a href="{% url 'wa_customers' %}">Customers</a></div>
+        <h1 class="wa-page-title">{{ customer.get_full_name|default:customer.username }}</h1>
+        <p class="wa-page-sub">{{ customer.email|default:"No email" }} · joined {{ customer.date_joined|date:"M d, Y" }}</p>
+    </div>
+    <div class="wa-page-actions">
+        <a class="wa-btn wa-btn-secondary" href="{% url 'wa_customers' %}"><i class="fa fa-arrow-left"></i>Back</a>
+    </div>
+</div>
+
+<div class="wa-summary-strip">
+    <div class="wa-summary-cell">
+        <div class="wa-summary-label">Orders placed</div>
+        <div class="wa-summary-value">{{ orders_count }}</div>
+    </div>
+    <div class="wa-summary-cell">
+        <div class="wa-summary-label">Total spent</div>
+        <div class="wa-summary-value">TZS {{ total_spent|floatformat:0|intcomma }}</div>
+    </div>
+    <div class="wa-summary-cell">
+        <div class="wa-summary-label">Last order</div>
+        <div class="wa-summary-value">{{ last_order.created|date:"M d, Y"|default:"—" }}</div>
+    </div>
+</div>
+
+<div class="wa-card mt-4">
+    <div class="wa-card-header"><h2 class="wa-card-title">Order history</h2></div>
+    <div class="wa-card-body p-0">
+        {% if orders %}
+        <div class="wa-table-scroll">
+            <table class="wa-table">
+                <thead>
+                    <tr><th>Order</th><th>Date</th><th class="num">Amount</th><th>Payment</th><th>Status</th><th class="text-right">Action</th></tr>
+                </thead>
+                <tbody>
+                    {% for o in orders %}
+                    <tr>
+                        <td class="cell-main">{{ o.order_id|default:"#" }}{{ o.pk }}</td>
+                        <td>{{ o.created|date:"M d, Y" }}</td>
+                        <td class="num">TZS {{ o.total|floatformat:0|intcomma }}</td>
+                        <td>{{ o.get_payment_method_display|default:"—" }}</td>
+                        <td>{% include 'webadmin/partials/status_badge.html' with status=o.status %}</td>
+                        <td><div class="wa-actions"><a class="wa-action-link" href="{% url 'wa_order_detail' o.pk %}" title="View"><i class="fa fa-eye"></i></a></div></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="wa-state">
+            <div class="wa-state-icon"><i class="fa fa-receipt"></i></div>
+            <div class="wa-state-title">No orders yet</div>
+            <p class="wa-state-text">This customer hasn't placed any orders.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

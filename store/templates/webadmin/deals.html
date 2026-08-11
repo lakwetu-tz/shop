@@ -1,0 +1,73 @@
+{% extends 'webadmin/base.html' %}
+{% load static %}
+{% block title %}Deal of the Day{% endblock %}
+{% block content %}
+<div class="wa-page-header d-flex flex-wrap align-items-end justify-content-between">
+    <div>
+        <div class="wa-breadcrumb">Homepage</div>
+        <h1 class="wa-page-title">Deal of the Day</h1>
+        <p class="wa-page-sub">A single promoted product with a countdown.</p>
+    </div>
+    <div class="wa-page-actions">
+        <a class="wa-btn wa-btn-primary" href="{% url 'wa_deal_create' %}"><i class="fa fa-plus"></i>Add deal</a>
+    </div>
+</div>
+
+<div class="wa-table-card">
+    <div class="wa-table-scroll">
+        <table class="wa-table">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Ends at</th>
+                    <th>Status</th>
+                    <th class="text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for deal in deals %}
+                <tr>
+                    <td class="product-cell">
+                        {% if deal.product.image %}<img class="thumb" src="{{ deal.product.image.url }}" alt="">{% endif %}
+                        <div>
+                            <div class="cell-main"><a class="text-reset" href="{% url 'wa_product_detail' deal.product.pk %}">{{ deal.product.name }}</a></div>
+                            <div class="cell-sub">TZS {{ deal.product.price }}</div>
+                        </div>
+                    </td>
+                    <td>
+                        {{ deal.ends_at|date:"M d, Y H:i" }}
+                        {% if not deal.active %}<span class="text-muted">(inactive)</span>
+                        {% elif deal.ends_at < now %}<span class="text-muted">(ended)</span>{% endif %}
+                    </td>
+                    <td>
+                        {% if not deal.active %}<span class="wa-badge wa-badge-neutral"><span class="dot"></span>Hidden</span>
+                        {% elif deal.ends_at < now %}<span class="wa-badge wa-badge-danger"><span class="dot"></span>Expired</span>
+                        {% else %}<span class="wa-badge wa-badge-success"><span class="dot"></span>Live</span>{% endif %}
+                    </td>
+                    <td>
+                        <div class="wa-actions">
+                            <a class="wa-action-link" href="{% url 'wa_deal_edit' deal.pk %}" title="Edit"><i class="fa fa-pen"></i></a>
+                            <a class="wa-action-link danger" href="{% url 'wa_deal_delete' deal.pk %}" title="Delete"
+                               data-confirm data-confirm-title="Delete deal?"
+                               data-confirm-text="This promotion will be removed."
+                               data-confirm-button="Delete deal"><i class="fa fa-trash"></i></a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">
+                        <div class="wa-state">
+                            <div class="wa-state-icon"><i class="fa fa-fire"></i></div>
+                            <div class="wa-state-title">No deal active</div>
+                            <p class="wa-state-text">Pick a product to feature as the deal of the day.</p>
+                            <a class="wa-btn wa-btn-primary" href="{% url 'wa_deal_create' %}">Add a deal</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

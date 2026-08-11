@@ -8,6 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
 
     <title>Kamba - Engineering</title>
+    <link rel="icon" href="{% static 'images/favicon.png' %}">
 
     <!-- Web Font -->
 	<link href="https://fonts.googleapis.com/css?family=Poppins:200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap" rel="stylesheet">
@@ -50,6 +51,7 @@
     {% block body %}{% endblock body%}
 
     {% include "core/footer.html" %}
+    {% include "core/modal.html" %}
 
     <!-- Jquery -->
     <script src="{% static 'js/jquery.min.js' %}"></script>
@@ -57,7 +59,6 @@
 	<script src="{% static 'js/jquery-ui.min.js' %}"></script>
 	<script src="{% static 'js/popper.min.js' %}"></script>
 	<script src="{% static 'js/bootstrap.min.js' %}"></script>
-	<script src="{% static 'js/colors.js' %}"></script>
 	<script src="{% static 'js/slicknav.min.js' %}"></script>
 	<script src="{% static 'js/owl-carousel.js' %}"></script>
 	<script src="{% static 'js/magnific-popup.js' %}"></script>
@@ -69,5 +70,21 @@
 	<script src="{% static 'js/onepage-nav.min.js' %}"></script>
 	<script src="{% static 'js/easing.js' %}"></script>
 	<script src="{% static 'js/active.js' %}"></script>
+	<script>
+		$(document).on('click', '.quick-view-btn', function(e) {
+			e.preventDefault();
+			var productId = $(this).data('product');
+			$.getJSON('/product/quick-view/' + productId + '/', function(data) {
+				$('#quickview-name').text(data.name);
+				$('#quickview-image').attr('src', data.image || 'https://dummyimage.com/569x528');
+				$('#quickview-price').html('TZS ' + Number(data.price).toLocaleString() +
+					(data.old_price ? ' <s style="color:#999;font-size:16px;">TZS ' + Number(data.old_price).toLocaleString() + '</s>' : ''));
+				$('#quickview-desc').text(data.description);
+				$('#quickview-link').attr('href', '/product/' + data.slug + '/');
+				$('#quickview-add').attr('action', '/add-to-cart/' + data.id + '/');
+				$('#exampleModal').modal('show');
+			});
+		});
+	</script>
   </body>
 </html>

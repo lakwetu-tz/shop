@@ -1,0 +1,99 @@
+{% extends 'webadmin/base.html' %}
+{% load static %}
+{% load humanize %}
+{% block title %}Customers{% endblock %}
+{% block content %}
+<div class="wa-page-header">
+    <div>
+        <div class="wa-breadcrumb">Sales</div>
+        <h1 class="wa-page-title">Customers</h1>
+        <p class="wa-page-sub">Everyone who has created an account in your store.</p>
+    </div>
+    <div class="wa-page-actions">
+        <a class="wa-btn wa-btn-secondary" href="{% url 'wa_customers_export' %}{% if active_filters %}?{% for k,v in filter_base %}{{ k }}={{ v }}&amp;{% endfor %}{% endif %}"><i data-lucide="download"></i>Export</a>
+    </div>
+</div>
+
+<div class="wa-table-card">
+    <form method="get" class="wa-table-toolbar" role="search">
+        <div class="wa-search d-flex align-items-center gap-2" style="min-width:240px;">
+            <i data-lucide="search" style="width:15px;height:15px;color:var(--wa-text-muted);"></i>
+            <input class="wa-search-input border-0 px-0 py-1" type="search" name="q" value="{{ q }}" placeholder="Search customers..." style="flex:1;outline:none;background:none;">
+        </div>
+        <button class="wa-btn wa-btn-secondary" type="submit"><i data-lucide="filter"></i>Filter</button>
+    </form>
+
+    {% if active_filters %}
+    <div class="wa-filter-chips">
+        <a class="wa-chip" href="{% url 'wa_customers' %}">Search: “{{ q }}” <i data-lucide="x"></i></a>
+    </div>
+    {% endif %}
+
+    <div class="wa-table-scroll">
+        <table class="wa-table">
+            <thead>
+                <tr>
+                    <th>Customer</th>
+                    <th>
+                        <a class="wa-sortable{% if sort == 'date_joined' or sort == '-date_joined' %} is-sorted{% endif %}" href="?{% for k,v in filter_base %}{% if k != 'sort' %}{{ k }}={{ v }}&amp;{% endif %}{% endfor %}sort={% if sort == '-date_joined' %}date_joined{% else %}-date_joined{% endif %}">Joined <i data-lucide="chevron-down"></i></a>
+                    </th>
+                    <th class="num">
+                        <a class="wa-sortable{% if sort == 'placed_count' or sort == '-placed_count' %} is-sorted{% endif %}" href="?{% for k,v in filter_base %}{% if k != 'sort' %}{{ k }}={{ v }}&amp;{% endif %}{% endfor %}sort={% if sort == 'placed_count' %}-placed_count{% else %}placed_count{% endif %}">Orders <i data-lucide="chevron-down"></i></a>
+                    </th>
+                    <th class="num">
+                        <a class="wa-sortable{% if sort == 'placed_total' or sort == '-placed_total' %} is-sorted{% endif %}" href="?{% for k,v in filter_base %}{% if k != 'sort' %}{{ k }}={{ v }}&amp;{% endif %}{% endfor %}sort={% if sort == 'placed_total' %}-placed_total{% else %}placed_total{% endif %}">Total spent <i data-lucide="chevron-down"></i></a>
+                    </th>
+                    <th>Segment</th>
+                    <th>Last order</th>
+                    <th class="text-right" style="width:56px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in customers %}
+                <tr>
+                    <td class="customer-cell">
+                        <span class="wa-avatar">{{ u.get_full_name|default:u.username|first|upper }}</span>
+                        <div>
+                            <div class="cell-main"><a class="link-main" href="{% url 'wa_customer_detail' u.pk %}">{{ u.get_full_name|default:u.username }}</a></div>
+                            <div class="cell-sub">{{ u.email|default:"—" }}</div>
+                        </div>
+                    </td>
+                    <td class="cell-sub">{{ u.date_joined|date:"M d, Y" }}</td>
+                    <td class="num">{{ u.placed_count }}</td>
+                    <td class="num font-weight-bold">TZS {{ u.placed_total|default:0|floatformat:0|intcomma }}</td>
+                    <td>
+                        {% if u.segment == 'VIP' %}<span class="wa-badge wa-badge-warning"><i data-lucide="crown" style="width:12px;height:12px;"></i>VIP</span>
+                        {% elif u.segment == 'Active' %}<span class="wa-badge wa-badge-success"><span class="dot"></span>Active</span>
+                        {% elif u.segment == 'New' %}<span class="wa-badge wa-badge-info"><span class="dot"></span>New</span>
+                        {% else %}<span class="wa-badge wa-badge-neutral">Viewer</span>{% endif %}
+                    </td>
+                    <td class="cell-sub">{{ u.last_order_date|date:"M d, Y"|default:"—" }}</td>
+                    <td>
+                        <div class="wa-actions">
+                            <div class="wa-dropdown" data-dropdown>
+                                <button class="wa-kebab" type="button" data-dropdown-toggle aria-label="Actions for {{ u.get_full_name|default:u.username }}"><i data-lucide="more-horizontal"></i></button>
+                                <div class="wa-dropdown-menu" style="min-width:180px;">
+                                    <a class="wa-dropdown-item" href="{% url 'wa_customer_detail' u.pk %}"><i data-lucide="eye"></i>View profile</a>
+                                    <a class="wa-dropdown-item" href="{% url 'wa_orders' %}?q={{ u.username|urlencode }}"><i data-lucide="shopping-cart"></i>View orders</a>
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7">
+                        <div class="wa-state">
+                            <div class="wa-state-icon"><i data-lucide="users"></i></div>
+                            <div class="wa-state-title">{% if q %}No customers match “{{ q }}”{% else %}No customers yet{% endif %}</div>
+                            <p class="wa-state-text">{% if q %}Try a different search.{% else %}Customers appear once they register.{% endif %}</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'webadmin/partials/pagination.html' with page_obj=customers %}
+</div>
+{% endblock %}

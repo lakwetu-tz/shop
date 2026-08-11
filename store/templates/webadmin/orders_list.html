@@ -1,0 +1,150 @@
+{% extends 'webadmin/base.html' %}
+{% load static %}
+{% load humanize %}
+{% block title %}Orders{% endblock %}
+{% block content %}
+<div class="wa-page-header">
+    <div>
+        <div class="wa-breadcrumb">Sales</div>
+        <h1 class="wa-page-title">Orders</h1>
+        <p class="wa-page-sub">Track, fulfil and manage customer orders.</p>
+    </div>
+    <div class="wa-page-actions">
+        <a class="wa-btn wa-btn-secondary" href="{% url 'wa_orders_export' %}{% if active_filters %}?{% for k,v in filter_base %}{{ k }}={{ v }}&amp;{% endfor %}{% endif %}"><i data-lucide="download"></i>Export</a>
+    </div>
+</div>
+
+<div class="wa-table-card" data-bulk>
+    <form method="get" class="wa-table-toolbar" role="search">
+        <div class="wa-search d-flex align-items-center gap-2" style="min-width:240px;">
+            <i data-lucide="search" style="width:15px;height:15px;color:var(--wa-text-muted);"></i>
+            <input class="wa-search-input border-0 px-0 py-1" type="search" name="q" value="{{ q }}" placeholder="Search orders, customers..." style="flex:1;outline:none;background:none;">
+        </div>
+        <select name="status" class="wa-select" style="width:auto;">
+            <option value="">All statuses</option>
+            {% for val, label in status_choices %}<option value="{{ val }}" {% if status == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        <select name="payment" class="wa-select" style="width:auto;">
+            <option value="">All payments</option>
+            {% for val, label in payment_choices %}<option value="{{ val }}" {% if payment == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        <button class="wa-btn wa-btn-secondary" type="submit"><i data-lucide="filter"></i>Filter</button>
+    </form>
+
+    <div class="wa-bulkbar">
+        <span class="count">0 selected</span>
+        <select name="status" data-bulk-status class="wa-select wa-select-sm" style="width:auto;">
+            {% for val, label in status_choices %}<option value="{{ val }}">Mark as {{ label }}</option>{% endfor %}
+        </select>
+        <button class="wa-btn wa-btn-primary wa-btn-sm" type="button" data-bulk-submit="status"><i data-lucide="arrow-right"></i>Apply</button>
+        <button class="wa-btn wa-btn-secondary wa-btn-sm" type="button" data-bulk-submit="export"><i data-lucide="download"></i>Export selected</button>
+        <div class="grow"></div>
+        <button class="wa-btn wa-btn-ghost wa-btn-sm" type="button" data-bulk-clear>Cancel</button>
+    </div>
+
+    {% if active_filters %}
+    <div class="wa-filter-chips">
+        {% if q %}<a class="wa-chip" href="?{% for k,v in filter_base %}{% if k != 'q' and k != 'page' %}{{ k }}={{ v }}&amp;{% endif %}{% endfor %}">Search: “{{ q }}” <i data-lucide="x"></i></a>{% endif %}
+        {% if status %}<a class="wa-chip" href="?{% for k,v in filter_base %}{% if k != 'status' and k != 'page' %}{{ k }}={{ v }}&amp;{% endif %}{% endfor %}">Status: {{ status }} <i data-lucide="x"></i></a>{% endif %}
+        {% if payment %}<a class="wa-chip" href="?{% for k,v in filter_base %}{% if k != 'payment' and k != 'page' %}{{ k }}={{ v }}&amp;{% endif %}{% endfor %}">Payment: {{ payment }} <i data-lucide="x"></i></a>{% endif %}
+    </div>
+    {% endif %}
+
+    <div class="wa-table-scroll">
+        <table class="wa-table">
+            <thead>
+                <tr>
+                    <th style="width:36px;"><input type="checkbox" class="wa-check-all" aria-label="Select all"></th>
+                    <th>
+                        <a class="wa-sortable{% if sort == 'created' or sort == '-created' %} is-sorted{% endif %}" href="?{% for k,v in filter_base %}{% if k != 'sort' %}{{ k }}={{ v }}&amp;{% endif %}{% endfor %}sort={% if sort == '-created' %}created{% else %}-created{% endif %}">Order <i data-lucide="{% if sort == '-created' %}chevron-up{% else %}chevron-down{% endif %}"></i></a>
+                    </th>
+                    <th>
+                        <a class="wa-sortable{% if sort == 'full_name' or sort == '-full_name' %} is-sorted{% endif %}" href="?{% for k,v in filter_base %}{% if k != 'sort' %}{{ k }}={{ v }}&amp;{% endif %}{% endfor %}sort={% if sort == 'full_name' %}-full_name{% else %}full_name{% endif %}">Customer <i data-lucide="{% if sort == '-full_name' %}chevron-up{% else %}chevron-down{% endif %}"></i></a>
+                    </th>
+                    <th class="num">Items</th>
+                    <th>
+                        <a class="wa-sortable{% if sort == 'total' or sort == '-total' %} is-sorted{% endif %}" href="?{% for k,v in filter_base %}{% if k != 'sort' %}{{ k }}={{ v }}&amp;{% endif %}{% endfor %}sort={% if sort == '-total' %}total{% else %}-total{% endif %}">Total <i data-lucide="{% if sort == '-total' %}chevron-up{% else %}chevron-down{% endif %}"></i></a>
+                    </th>
+                    <th>
+                        <a class="wa-sortable{% if sort == 'status' or sort == '-status' %} is-sorted{% endif %}" href="?{% for k,v in filter_base %}{% if k != 'sort' %}{{ k }}={{ v }}&amp;{% endif %}{% endfor %}sort={% if sort == '-status' %}status{% else %}-status{% endif %}">Status <i data-lucide="{% if sort == '-status' %}chevron-up{% else %}chevron-down{% endif %}"></i></a>
+                    </th>
+                    <th class="text-right" style="width:56px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for o in orders %}
+                <tr>
+                    <td><input type="checkbox" class="wa-row-check" value="{{ o.pk }}" aria-label="Select {{ o.order_id|default:o.pk }}"></td>
+                    <td class="cell-main"><a class="link-main" href="{% url 'wa_order_detail' o.pk %}">{{ o.order_id|default:"#" }}{{ o.pk }}</a>
+                        <div class="cell-sub">{{ o.created|date:"M d, Y · H:i" }}</div>
+                    </td>
+                    <td>
+                        <div class="cell-main">{{ o.full_name|default:o.user.get_full_name|default:o.user.username }}</div>
+                        <div class="cell-sub">{{ o.emailAddress|default:o.user.email }}</div>
+                    </td>
+                    <td class="num">{{ o.orderitems.all|length }}</td>
+                    <td class="num font-weight-bold">TZS {{ o.total|floatformat:0|intcomma }}</td>
+                    <td>{% include 'webadmin/partials/status_badge.html' with status=o.status %}</td>
+                    <td>
+                        <div class="wa-actions">
+                            <div class="wa-dropdown" data-dropdown>
+                                <button class="wa-kebab" type="button" data-dropdown-toggle aria-label="Actions for {{ o.order_id|default:o.pk }}"><i data-lucide="more-horizontal"></i></button>
+                                <div class="wa-dropdown-menu" style="min-width:180px;">
+                                    <a class="wa-dropdown-item" href="{% url 'wa_order_detail' o.pk %}"><i data-lucide="eye"></i>View details</a>
+                                    <div class="wa-dropdown-sep"></div>
+                                    <a class="wa-dropdown-item" href="{% url 'wa_orders_export' %}?ids={{ o.pk }}"><i data-lucide="download"></i>Export</a>
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7">
+                        <div class="wa-state">
+                            <div class="wa-state-icon"><i data-lucide="shopping-cart"></i></div>
+                            <div class="wa-state-title">{% if active_filters %}No orders match your filters{% else %}No orders yet{% endif %}</div>
+                            <p class="wa-state-text">{% if active_filters %}Try adjusting your filters.{% else %}Orders placed in your store will appear here.{% endif %}</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'webadmin/partials/pagination.html' with page_obj=orders %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    var card = document.querySelector(".wa-table-card[data-bulk]");
+    if (!card) return;
+    function selected() {
+        return Array.prototype.filter.call(card.querySelectorAll(".wa-row-check"), function (c) { return c.checked; }).map(function (c) { return c.value; });
+    }
+    card.querySelectorAll("[data-bulk-submit]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            var ids = selected();
+            if (!ids.length) { waToast("warning", "No items selected"); return; }
+            var action = btn.getAttribute("data-bulk-submit");
+            var f = document.createElement("form");
+            f.method = "post";
+            f.action = "{% url 'wa_orders_bulk' %}";
+            var csrf = document.querySelector("input[name=csrfmiddlewaretoken]");
+            if (csrf) {
+                var e1 = document.createElement("input"); e1.type = "hidden"; e1.name = "csrfmiddlewaretoken"; e1.value = csrf.value; f.appendChild(e1);
+            }
+            var e2 = document.createElement("input"); e2.type = "hidden"; e2.name = "action"; e2.value = action; f.appendChild(e2);
+            if (action === "status") {
+                var sel = card.querySelector("[data-bulk-status]");
+                var e3 = document.createElement("input"); e3.type = "hidden"; e3.name = "status"; e3.value = sel ? sel.value : ""; f.appendChild(e3);
+            }
+            var e4 = document.createElement("input"); e4.type = "hidden"; e4.name = "ids"; e4.value = ids.join(","); f.appendChild(e4);
+            document.body.appendChild(f); f.submit();
+        });
+    });
+})();
+</script>
+{% endblock %}

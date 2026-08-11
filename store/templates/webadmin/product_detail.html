@@ -1,0 +1,93 @@
+{% extends 'webadmin/base.html' %}
+{% load static %}
+{% load humanize %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+<div class="wa-page-header d-flex flex-wrap align-items-end justify-content-between">
+    <div>
+        <div class="wa-breadcrumb"><a href="{% url 'wa_products' %}">Products</a></div>
+        <h1 class="wa-page-title">{{ product.name }}</h1>
+        <p class="wa-page-sub">
+            {% if product.category %}Category: {{ product.category.title }}{% endif %}
+            · Added {{ product.date|date:"M d, Y" }} · Hits {{ product.hit }}
+        </p>
+    </div>
+    <div class="wa-page-actions">
+        <a class="wa-btn wa-btn-secondary" href="{% url 'wa_product_edit' product.pk %}"><i class="fa fa-pen"></i>Edit</a>
+        <a class="wa-btn wa-btn-secondary" href="{% url 'product_detail' product.slug %}"><i class="fa fa-store"></i>View storefront</a>
+    </div>
+</div>
+
+<div class="wa-entity-header">
+    {% if product.image %}<img src="{{ product.image.url }}" alt="" style="width:64px;height:64px;border-radius:8px;object-fit:cover;">{% endif %}
+    <div>
+        <div class="wa-entity-name">{{ product.name }}</div>
+        <div class="wa-entity-meta">
+            {% if product.price %}TZS {{ product.price|intcomma }}{% else %}No price set{% endif %}
+            {% if product.old_price %} · was TZS {{ product.old_price|intcomma }}{% endif %}
+        </div>
+    </div>
+    <div class="wa-entity-actions">
+        {% if product.stock <= 0 %}<span class="wa-badge wa-badge-danger"><span class="dot"></span>Out of stock</span>
+        {% elif product.stock <= 5 %}<span class="wa-badge wa-badge-warning"><span class="dot"></span>Low stock</span>
+        {% else %}<span class="wa-badge wa-badge-success"><span class="dot"></span>In stock</span>{% endif %}
+    </div>
+</div>
+
+<div class="wa-summary-strip">
+    <div class="wa-summary-cell">
+        <div class="wa-summary-label">Stock</div>
+        <div class="wa-summary-value">{{ product.stock }} <small>units</small></div>
+    </div>
+    <div class="wa-summary-cell">
+        <div class="wa-summary-label">Units sold</div>
+        <div class="wa-summary-value">{{ ordered_qty }} <small>from orders</small></div>
+    </div>
+    <div class="wa-summary-cell">
+        <div class="wa-summary-label">Reviews</div>
+        <div class="wa-summary-value">{{ product.reviews.count }} <small>active</small></div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="wa-card">
+            <div class="wa-card-header"><h2 class="wa-card-title">Description</h2></div>
+            <div class="wa-card-body"><p class="mb-0">{{ product.description|linebreaksbr }}</p></div>
+        </div>
+        {% if product.features.exists %}
+        <div class="wa-card mt-4">
+            <div class="wa-card-header"><h2 class="wa-card-title">Features</h2></div>
+            <div class="wa-card-body">
+                <ul class="mb-0">
+                    {% for f in product.features.all %}<li><strong>{{ f.title }}</strong> — {{ f.content|default:"—" }}</li>{% endfor %}
+                </ul>
+            </div>
+        </div>
+        {% endif %}
+        {% if product.images.exists %}
+        <div class="wa-card mt-4">
+            <div class="wa-card-header"><h2 class="wa-card-title">Gallery</h2></div>
+            <div class="wa-card-body">
+                <div class="wa-file-preview">
+                    {% for img in product.images.all %}<img src="{{ img.image.url }}" alt="Gallery image">{% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    <div class="col-lg-4 mt-4 mt-lg-0">
+        <div class="wa-card">
+            <div class="wa-card-header"><h2 class="wa-card-title">Details</h2></div>
+            <div class="wa-card-body">
+                <div class="wa-detail-grid">
+                    <div class="wa-detail-item"><div class="k">Slug</div><div class="v">{{ product.slug|default:"—" }}</div></div>
+                    <div class="wa-detail-item"><div class="k">Discount</div><div class="v">{{ product.discount|default:"—" }}%</div></div>
+                    <div class="wa-detail-item"><div class="k">Stock</div><div class="v">{{ product.stock }}</div></div>
+                    <div class="wa-detail-item"><div class="k">Created</div><div class="v">{{ product.date|date:"M d, Y" }}</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends 'webadmin/base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="wa-page-header">
+    <div class="wa-breadcrumb"><a href="{% url 'wa_coupons' %}">Coupons</a></div>
+    <h1 class="wa-page-title">{{ title }}</h1>
+</div>
+
+<form method="post" class="wa-form">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+    <div class="wa-alert wa-alert-danger"><i class="fa fa-circle-exclamation"></i>
+        <div>{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div>
+    </div>
+    {% endif %}
+    <div class="wa-form-section">
+        <div class="wa-form-section-body">
+            <div class="wa-form-grid">
+                {% include 'webadmin/partials/form_field.html' with field=form.code %}
+                {% include 'webadmin/partials/form_field.html' with field=form.amount %}
+                {% include 'webadmin/partials/form_field.html' with field=form.valid_from %}
+                {% include 'webadmin/partials/form_field.html' with field=form.valid_to %}
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                {{ form.active }} <label class="wa-form-help mb-0" for="{{ form.active.id_for_label }}">Coupon is active</label>
+            </div>
+        </div>
+    </div>
+    <div class="wa-form-actions">
+        <button type="submit" class="wa-btn wa-btn-primary" data-loading="Saving…"><i class="fa fa-floppy-disk"></i>Save coupon</button>
+        <a class="wa-btn wa-btn-secondary" href="{% url 'wa_coupons' %}">Cancel</a>
+    </div>
+</form>
+{% endblock %}

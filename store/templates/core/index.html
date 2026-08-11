@@ -1,6 +1,7 @@
 {% extends "core/base.html" %}
 {% load static %}
-{% load thumbnail %}
+{% load humanize %}
+{% load core_extras %}
 
 {% block body %}
     {% include 'core/slider.html' %}
@@ -21,84 +22,48 @@
                     <div class="nav-main">
                         <!-- Tab Nav -->
                         <ul class="nav nav-tabs" id="myTab" role="tablist">
-                            <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#man" role="tab">Sensors</a></li>
-                            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#women" role="tab">Tools</a></li>
-                            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#kids" role="tab">Components</a></li>
-                            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#accessories" role="tab">Projects</a></li>
-                            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#essential" role="tab">Electronics</a></li>
-                            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#prices" role="tab">Services</a></li>
+                            <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#all" role="tab">All Products</a></li>
+                            {% for cat in categories %}
+                            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#cat-{{ cat.id }}" role="tab">{{ cat.title }}</a></li>
+                            {% endfor %}
                         </ul>
                         <!--/ End Tab Nav -->
                     </div>
                     <div class="tab-content" id="myTabContent">
-                        <!-- Start Single Tab -->
-                        <div class="tab-pane fade show active" id="man" role="tabpanel">
+                        <!-- Start Single Tab (All) -->
+                        <div class="tab-pane fade show active" id="all" role="tabpanel">
                             <div class="tab-single">
-                                <div class="row">
-                                    {% for product in products %}
-                                    <div class="col-xl-3 col-lg-4 col-md-4 col-12">
-                                        <div class="single-product">
-                                            <div class="product-img">
-                                                <a href="{% url 'product_detail' product.slug %}">
-                                                    {% if product.image %}
-                                                        <img class="product-img default-img" src="{% thumbnail product.image 550x750 crop %}" alt="{{ product.name }}">
-                                                        <img class="product-img hover-img" src="{% thumbnail product.image 550x750 crop %}" alt="{{ product.name }}">
-                                                    {% else %}
-                                                        <img class="default-img" src="https://dummyimage.com/550x750" alt="#">
-                                                        <img class="hover-img" src="https://dummyimage.com/550x750" alt="#">
-                                                    {% endif %}
-                                                </a>
-                                                <div class="button-head">
-                                                    <div class="product-action">
-                                                        <a data-toggle="modal" data-target="#exampleModal" title="Quick View" href="#"><i class=" ti-eye"></i><span>Quick Shop</span></a>
-                                                        <a title="Wishlist" href="#"><i class=" ti-heart "></i><span>Add to Wishlist</span></a>
-                                                        <a title="Compare" href="#"><i class="ti-bar-chart-alt"></i><span>Add to Compare</span></a>
-                                                    </div>
-                                                    <div class="product-action-2">
-                                                        <a title="Add to cart" href="{% url 'add-to-cart' product.id %}">Add to cart</a>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="product-content">
-                                                <h3><a href="{% url 'product_detail' product.slug %}">{{ product.name }}</a></h3>
-                                                <div class="product-price">
-                                                    <span>TZS {{ product.price }}</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
+                                <div class="owl-carousel popular-slider">
+                                    {% for product in trending %}
+                                    {% include 'core/includes/product_card.html' %}
                                     {% empty %}
-                                    <!-- Fallback for demonstration if no products in DB -->
-                                    <div class="col-xl-3 col-lg-4 col-md-4 col-12">
-                                        <div class="single-product">
-                                            <div class="product-img">
-                                                <a href="#">
-                                                    <img class="default-img" src="https://dummyimage.com/550x750" alt="#">
-                                                    <img class="hover-img" src="https://dummyimage.com/550x750" alt="#">
-                                                </a>
-                                                <div class="button-head">
-                                                    <div class="product-action">
-                                                        <a data-toggle="modal" data-target="#exampleModal" title="Quick View" href="#"><i class=" ti-eye"></i><span>Quick Shop</span></a>
-                                                        <a title="Wishlist" href="#"><i class=" ti-heart "></i><span>Add to Wishlist</span></a>
-                                                    </div>
-                                                    <div class="product-action-2">
-                                                        <a title="Add to cart" href="#">Add to cart</a>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="product-content">
-                                                <h3><a href="#">Sample Product</a></h3>
-                                                <div class="product-price">
-                                                    <span>TZS 29,000</span>
-                                                </div>
-                                            </div>
+                                    <div class="single-product">
+                                        <div class="product-content">
+                                            <h3>No products yet</h3>
                                         </div>
                                     </div>
                                     {% endfor %}
                                 </div>
                             </div>
                         </div>
-                        <!-- Other tabs omitted for brevity or could be populated similarly -->
+                        <!-- Tabs for categories -->
+                        {% for cat in categories %}
+                        <div class="tab-pane fade" id="cat-{{ cat.id }}" role="tabpanel">
+                            <div class="tab-single">
+                                <div class="owl-carousel popular-slider">
+                                    {% for product in cat_products|get_item:cat.id %}
+                                    {% include 'core/includes/product_card.html' %}
+                                    {% empty %}
+                                    <div class="single-product">
+                                        <div class="product-content">
+                                            <h3>No products in this category yet</h3>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
                     </div>
                 </div>
             </div>
@@ -119,50 +84,135 @@
 							</div>
 						</div>
 					</div>
-					<!-- Start Single List  -->
+					{% for product in on_sale %}
 					<div class="single-list">
 						<div class="row">
 							<div class="col-lg-6 col-md-6 col-12">
 								<div class="list-image overlay">
-									<img src="https://dummyimage.com/115x140" alt="#">
-									<a href="#" class="buy"><i class="fa fa-shopping-bag"></i></a>
+									{% if product.image %}
+									<img src="{{ product.image.url }}" alt="{{ product.name }}">
+									{% else %}
+									<img src="https://dummyimage.com/115x140" alt="{{ product.name }}">
+									{% endif %}
+									<form action="{% url 'add-to-cart' product.id %}" method="post">
+										{% csrf_token %}
+										<button type="submit" class="buy" title="Add to cart"><i class="fa fa-shopping-bag"></i></button>
+									</form>
 								</div>
 							</div>
 							<div class="col-lg-6 col-md-6 col-12 no-padding">
 								<div class="content">
-									<h4 class="title"><a href="#">Capacitor 1000uF</a></h4>
-									<p class="price with-discount">TZS 500</p>
+									<h4 class="title"><a href="{% url 'product_detail' product.slug %}">{{ product.name }}</a></h4>
+									<p class="price with-discount">TZS {{ product.price|intcomma }}</p>
 								</div>
 							</div>
 						</div>
 					</div>
-					<!-- End Single List  -->
+					{% empty %}
+					<div class="single-list"><div class="content"><h4 class="title">No products on sale yet.</h4></div></div>
+					{% endfor %}
 				</div>
-                <!-- Repeat for Best Seller and Top viewed as needed -->
+				<div class="col-lg-4 col-md-6 col-12">
+					<div class="row">
+						<div class="col-12">
+							<div class="shop-section-title">
+								<h1>Best Seller</h1>
+							</div>
+						</div>
+					</div>
+					{% for product in best_sellers %}
+					<div class="single-list">
+						<div class="row">
+							<div class="col-lg-6 col-md-6 col-12">
+								<div class="list-image overlay">
+									{% if product.image %}
+									<img src="{{ product.image.url }}" alt="{{ product.name }}">
+									{% else %}
+									<img src="https://dummyimage.com/115x140" alt="{{ product.name }}">
+									{% endif %}
+									<form action="{% url 'add-to-cart' product.id %}" method="post">
+										{% csrf_token %}
+										<button type="submit" class="buy" title="Add to cart"><i class="fa fa-shopping-bag"></i></button>
+									</form>
+								</div>
+							</div>
+							<div class="col-lg-6 col-md-6 col-12 no-padding">
+								<div class="content">
+									<h4 class="title"><a href="{% url 'product_detail' product.slug %}">{{ product.name }}</a></h4>
+									<p class="price">TZS {{ product.price|intcomma }}</p>
+								</div>
+							</div>
+						</div>
+					</div>
+					{% empty %}
+					<div class="single-list"><div class="content"><h4 class="title">No best sellers yet.</h4></div></div>
+					{% endfor %}
+				</div>
+				<div class="col-lg-4 col-md-6 col-12">
+					<div class="row">
+						<div class="col-12">
+							<div class="shop-section-title">
+								<h1>Top viewed</h1>
+							</div>
+						</div>
+					</div>
+					{% for product in top_viewed %}
+					<div class="single-list">
+						<div class="row">
+							<div class="col-lg-6 col-md-6 col-12">
+								<div class="list-image overlay">
+									{% if product.image %}
+									<img src="{{ product.image.url }}" alt="{{ product.name }}">
+									{% else %}
+									<img src="https://dummyimage.com/115x140" alt="{{ product.name }}">
+									{% endif %}
+									<form action="{% url 'add-to-cart' product.id %}" method="post">
+										{% csrf_token %}
+										<button type="submit" class="buy" title="Add to cart"><i class="fa fa-shopping-bag"></i></button>
+									</form>
+								</div>
+							</div>
+							<div class="col-lg-6 col-md-6 col-12 no-padding">
+								<div class="content">
+									<h4 class="title"><a href="{% url 'product_detail' product.slug %}">{{ product.name }}</a></h4>
+									<p class="price">TZS {{ product.price|intcomma }}</p>
+								</div>
+							</div>
+						</div>
+					</div>
+					{% empty %}
+					<div class="single-list"><div class="content"><h4 class="title">No products viewed yet.</h4></div></div>
+					{% endfor %}
+				</div>
 			</div>
 		</div>
 	</section>
 	<!-- End Shop Home List  -->
 	
 	<!-- Start Cowndown Area -->
+	{% if deal %}
 	<section class="cown-down">
 		<div class="section-inner ">
 			<div class="container-fluid">
 				<div class="row">
 					<div class="col-lg-6 col-12 padding-right">
 						<div class="image">
-							<img src="https://dummyimage.com/750x590" alt="#">
+							{% if deal.product.image %}
+							<img src="{{ deal.product.image.url }}" alt="{{ deal.product.name }}">
+							{% else %}
+							<img src="https://dummyimage.com/750x590" alt="{{ deal.product.name }}">
+							{% endif %}
 						</div>	
 					</div>	
 					<div class="col-lg-6 col-12 padding-left">
 						<div class="content">
 							<div class="heading-block">
 								<p class="small-title">Deal of day</p>
-								<h3 class="title">Arduino Uno R3</h3>
-								<p class="text">Special discount for engineering students this week! </p>
-								<h1 class="price">TZS 15,000 <s>TZS 25,000</s></h1>
+								<h3 class="title"><a href="{% url 'product_detail' deal.product.slug %}">{{ deal.product.name }}</a></h3>
+								<p class="text">{{ deal.product.description|truncatewords:25 }}</p>
+								<h1 class="price">TZS {{ deal.product.price|intcomma }}{% if deal.product.old_price %} <s>TZS {{ deal.product.old_price|intcomma }}</s>{% endif %}</h1>
 								<div class="coming-time">
-									<div class="clearfix" data-countdown="2024/12/30"></div>
+									<div class="clearfix" data-countdown="{{ deal.ends_at|date:'Y/m/d' }}"></div>
 								</div>
 							</div>
 						</div>	
@@ -171,6 +221,7 @@
 			</div>
 		</div>
 	</section>
+	{% endif %}
 	<!-- /End Cowndown Area -->
 	
 	<!-- Start Shop Blog  -->
@@ -184,18 +235,26 @@
 				</div>
 			</div>
 			<div class="row">
+				{% for post in posts %}
 				<div class="col-lg-4 col-md-6 col-12">
-					<!-- Start Single Blog  -->
 					<div class="shop-single-blog">
-						<img src="https://dummyimage.com/370x300" alt="#">
+						{% if post.image %}
+						<img src="{{ post.image.url }}" alt="{{ post.title }}">
+						{% else %}
+						<img src="https://dummyimage.com/370x300" alt="{{ post.title }}">
+						{% endif %}
 						<div class="content">
-							<p class="date">22 July , 2024. Monday</p>
-							<a href="#" class="title">New Sensors in Stock!</a>
-							<a href="#" class="more-btn">Continue Reading</a>
+							<p class="date">{{ post.created|date:"d F, Y. l" }}</p>
+							<a href="{% url 'blog_detail' post.slug %}" class="title">{{ post.title }}</a>
+							<a href="{% url 'blog_detail' post.slug %}" class="more-btn">Continue Reading</a>
 						</div>
 					</div>
-					<!-- End Single Blog  -->
 				</div>
+				{% empty %}
+				<div class="col-12 text-center">
+					<p>Check back soon for engineering tips and tutorials.</p>
+				</div>
+				{% endfor %}
 			</div>
 		</div>
 	</section>

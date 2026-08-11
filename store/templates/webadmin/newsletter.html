@@ -1,0 +1,56 @@
+{% extends 'webadmin/base.html' %}
+{% load static %}
+{% block title %}Newsletter{% endblock %}
+{% block content %}
+<div class="wa-page-header d-flex flex-wrap align-items-end justify-content-between">
+    <div>
+        <div class="wa-breadcrumb">Marketing</div>
+        <h1 class="wa-page-title">Newsletter subscribers</h1>
+        <p class="wa-page-sub">Emails collected through the newsletter form.</p>
+    </div>
+    <div class="wa-page-actions">
+        <a class="wa-btn wa-btn-secondary" href="{% url 'wa_newsletter_export' %}"><i class="fa fa-file-csv"></i>Export CSV</a>
+    </div>
+</div>
+
+<form method="get" class="wa-table-toolbar" role="search">
+    <div class="wa-search" style="max-width:300px;">
+        <i class="fa fa-search"></i>
+        <input class="wa-search-input" type="search" name="q" value="{{ q }}" placeholder="Search emails..." aria-label="Search subscribers">
+    </div>
+    <button class="wa-btn wa-btn-secondary" type="submit"><i class="fa fa-search"></i>Search</button>
+    {% if q %}<a class="wa-btn wa-btn-ghost" href="{% url 'wa_newsletter' %}"><i class="fa fa-times"></i>Clear</a>{% endif %}
+</form>
+
+<div class="wa-table-card mt-3">
+    <div class="wa-table-scroll">
+        <table class="wa-table">
+            <thead>
+                <tr>
+                    <th>Email</th>
+                    <th>Subscribed</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in subscribers %}
+                <tr>
+                    <td class="cell-main">{{ s.email }}</td>
+                    <td>{{ s.created|date:"M d, Y" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="2">
+                        <div class="wa-state">
+                            <div class="wa-state-icon"><i class="fa fa-envelope-open"></i></div>
+                            <div class="wa-state-title">{% if q %}No subscribers match your search{% else %}No subscribers yet{% endif %}</div>
+                            <p class="wa-state-text">{% if q %}Try a different search term.{% else %}Newsletter signups will appear here.{% endif %}</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'webadmin/partials/pagination.html' with page_obj=subscribers %}
+</div>
+{% endblock %}

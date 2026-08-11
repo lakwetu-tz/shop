@@ -1,0 +1,32 @@
+{% if page_obj.paginator.num_pages > 1 %}
+<div class="d-flex flex-wrap align-items-center justify-content-between wa-table-foot">
+    <div class="wa-pagination-info">
+        Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }}
+    </div>
+    <nav class="wa-pagination" aria-label="Pagination">
+        {% if page_obj.has_previous %}
+        <a class="wa-page-btn" href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&amp;{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}">&laquo; Previous</a>
+        {% else %}
+        <span class="wa-page-btn disabled">&laquo; Previous</span>
+        {% endif %}
+
+        {% for num in page_obj.paginator.page_range %}
+            {% if num == page_obj.number %}
+            <span class="wa-page-btn current">{{ num }}</span>
+            {% elif num >= page_obj.number|add:-2 and num <= page_obj.number|add:2 %}
+            <a class="wa-page-btn" href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&amp;{% endif %}{% endfor %}page={{ num }}">{{ num }}</a>
+            {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+        <a class="wa-page-btn" href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&amp;{% endif %}{% endfor %}page={{ page_obj.next_page_number }}">Next &raquo;</a>
+        {% else %}
+        <span class="wa-page-btn disabled">Next &raquo;</span>
+        {% endif %}
+    </nav>
+</div>
+{% else %}
+<div class="wa-table-foot d-flex justify-content-between">
+    <span class="wa-pagination-info">Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }}</span>
+</div>
+{% endif %}

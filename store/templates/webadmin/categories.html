@@ -1,0 +1,73 @@
+{% extends 'webadmin/base.html' %}
+{% load static %}
+{% block title %}Categories{% endblock %}
+{% block content %}
+<div class="wa-page-header d-flex flex-wrap align-items-end justify-content-between">
+    <div>
+        <div class="wa-breadcrumb">Catalog</div>
+        <h1 class="wa-page-title">Categories</h1>
+        <p class="wa-page-sub">Organise products into categories.</p>
+    </div>
+    <div class="wa-page-actions">
+        <a class="wa-btn wa-btn-primary" href="{% url 'wa_category_create' %}"><i class="fa fa-plus"></i>Add category</a>
+    </div>
+</div>
+
+<div class="wa-table-card">
+    <div class="wa-table-scroll">
+        <table class="wa-table">
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th class="num">Products</th>
+                    <th>Flags</th>
+                    <th class="num">Hits</th>
+                    <th class="text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in categories %}
+                <tr>
+                    <td class="product-cell">
+                        {% if c.logo %}<img class="thumb" src="{{ c.logo.url }}" alt="">{% endif %}
+                        <div>
+                            <div class="cell-main">{{ c.title|default:"Untitled" }}</div>
+                            <div class="cell-sub">/{{ c.slug|default:"—" }}</div>
+                        </div>
+                    </td>
+                    <td class="num">{{ c.product_count }}</td>
+                    <td>
+                        {% if c.top_three_cat %}<span class="wa-badge wa-badge-info">Top three</span>{% endif %}
+                        {% if c.more %}<span class="wa-badge wa-badge-neutral">Menu</span>{% endif %}
+                        {% if c.disc %}<span class="wa-badge wa-badge-neutral">Disclaimer</span>{% endif %}
+                        {% if not c.top_three_cat and not c.more and not c.disc %}<span class="text-muted">—</span>{% endif %}
+                    </td>
+                    <td class="num">{{ c.hit }}</td>
+                    <td>
+                        <div class="wa-actions">
+                            <a class="wa-action-link" href="{% url 'wa_category_edit' c.pk %}" title="Edit"><i class="fa fa-pen"></i></a>
+                            <a class="wa-action-link danger" href="{% url 'wa_category_delete' c.pk %}" title="Delete"
+                               data-confirm data-confirm-title="Delete category?"
+                               data-confirm-text="This will permanently remove the category &quot;{{ c.title }}&quot;. Categories with products cannot be deleted."
+                               data-confirm-button="Delete category"><i class="fa fa-trash"></i></a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5">
+                        <div class="wa-state">
+                            <div class="wa-state-icon"><i class="fa fa-tags"></i></div>
+                            <div class="wa-state-title">No categories yet</div>
+                            <p class="wa-state-text">Create a category to organise your products.</p>
+                            <a class="wa-btn wa-btn-primary" href="{% url 'wa_category_create' %}">Add your first category</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'webadmin/partials/pagination.html' with page_obj=categories %}
+</div>
+{% endblock %}

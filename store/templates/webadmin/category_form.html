@@ -1,0 +1,37 @@
+{% extends 'webadmin/base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="wa-page-header">
+    <div class="wa-breadcrumb"><a href="{% url 'wa_categories' %}">Categories</a></div>
+    <h1 class="wa-page-title">{{ title }}</h1>
+</div>
+
+<form method="post" enctype="multipart/form-data" class="wa-form">
+    {% csrf_token %}
+    <div class="wa-form-section">
+        <div class="wa-form-section-body">
+            <div class="wa-form-grid">
+                {% include 'webadmin/partials/form_field.html' with field=form.title %}
+                {% include 'webadmin/partials/form_field.html' with field=form.slug %}
+                {% include 'webadmin/partials/form_field.html' with field=form.logo %}
+            </div>
+            <div class="d-flex gap-4 flex-wrap">
+                <div class="d-flex align-items-center gap-2">
+                    {{ form.top_three_cat }} <label class="wa-form-help mb-0" for="{{ form.top_three_cat.id_for_label }}">Show in top three categories</label>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    {{ form.more }} <label class="wa-form-help mb-0" for="{{ form.more.id_for_label }}">Add to right menu</label>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    {{ form.disc }} <label class="wa-form-help mb-0" for="{{ form.disc.id_for_label }}">Add to disclaimer</label>
+                </div>
+            </div>
+            {% include 'webadmin/partials/form_field.html' with field=form.hit %}
+        </div>
+    </div>
+    <div class="wa-form-actions">
+        <button type="submit" class="wa-btn wa-btn-primary" data-loading="Saving…"><i class="fa fa-floppy-disk"></i>Save category</button>
+        <a class="wa-btn wa-btn-secondary" href="{% url 'wa_categories' %}">Cancel</a>
+    </div>
+</form>
+{% endblock %}

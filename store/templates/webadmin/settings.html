@@ -1,0 +1,47 @@
+{% extends 'webadmin/base.html' %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<div class="wa-page-header">
+    <div>
+        <div class="wa-breadcrumb">System</div>
+        <h1 class="wa-page-title">Store settings</h1>
+        <p class="wa-page-sub">Contact details, social links and storefront text.</p>
+    </div>
+</div>
+
+<form method="post" class="wa-form">
+    {% csrf_token %}
+    <div class="wa-form-section">
+        <div class="wa-form-section-title">Store</div>
+        <div class="wa-form-section-body">
+            <div class="wa-form-grid">
+                {% include 'webadmin/partials/form_field.html' with field=form.site_name %}
+                {% include 'webadmin/partials/form_field.html' with field=form.email %}
+                {% include 'webadmin/partials/form_field.html' with field=form.phone %}
+                {% include 'webadmin/partials/form_field.html' with field=form.support_phone %}
+            </div>
+            {% include 'webadmin/partials/form_field.html' with field=form.address %}
+            {% include 'webadmin/partials/form_field.html' with field=form.about_text %}
+        </div>
+    </div>
+    <div class="wa-form-section">
+        <div class="wa-form-section-title">Social links</div>
+        <div class="wa-form-section-body">
+            <div class="wa-form-grid">
+                {% include 'webadmin/partials/form_field.html' with field=form.facebook %}
+                {% include 'webadmin/partials/form_field.html' with field=form.twitter %}
+                {% include 'webadmin/partials/form_field.html' with field=form.instagram %}
+            </div>
+        </div>
+    </div>
+    <div class="wa-form-section">
+        <div class="wa-form-section-title">Footer</div>
+        <div class="wa-form-section-body">
+            {% include 'webadmin/partials/form_field.html' with field=form.copyright_text %}
+        </div>
+    </div>
+    <div class="wa-form-actions">
+        <button type="submit" class="wa-btn wa-btn-primary" data-loading="Saving…"><i class="fa fa-floppy-disk"></i>Save settings</button>
+    </div>
+</form>
+{% endblock %}
